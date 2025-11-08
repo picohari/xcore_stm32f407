@@ -35,12 +35,17 @@ extern "C" {
 extern UART_HandleTypeDef huart3;
 
 /* USER CODE BEGIN Private defines */
+#define QUEUE_LENGTH  16
+#define QUEUE_ITEM_SIZE  sizeof(uint8_t)
 
 /* USER CODE END Private defines */
 
 void MX_USART3_UART_Init(void);
 
 /* USER CODE BEGIN Prototypes */
+//extern xQueueHandle rx_char_queue;
+
+void USARTx_IRQHandler(void);
 
 /* USER CODE END Prototypes */
 

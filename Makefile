@@ -33,6 +33,7 @@ CSRC += ./src/os/freertos.c \
 		./src/os/lwip.c \
 		./src/os/syscalls.c \
 		./src/os/sysmem.c \
+		./src/os/log.c \
 
 CSRS += ./src/hal/stm32f4xx_hal_msp.c \
 		./src/hal/stm32f4xx_hal_timebase_tim.c \
