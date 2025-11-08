@@ -17,7 +17,7 @@
   */
 /* USER CODE END Header */
 /* Includes ------------------------------------------------------------------*/
-#include "main.h"
+#include "config.h"
 #include "cmsis_os.h"
 #include "lwip.h"
 #include "tim.h"

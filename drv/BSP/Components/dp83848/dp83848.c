@@ -551,6 +551,8 @@ int32_t DP83848_DisableIT(dp83848_Object_t *pObj, uint32_t Interrupt)
   */
 int32_t  DP83848_ClearIT(dp83848_Object_t *pObj, uint32_t Interrupt)
 {
+  (void) Interrupt; /* Unused */
+
   uint32_t readval = 0;
   int32_t status = DP83848_STATUS_OK;
 
