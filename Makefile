@@ -28,32 +28,10 @@ include ./drv/BSP.mk
 include ./lib/FreeRTOS.mk
 include ./lib/LwIP.mk
 
+# 3. OS kernel and HAL
+include ./src/SRC.mk
 
-CSRC += ./src/os/freertos.c \
-		./src/os/lwip.c \
-		./src/os/syscalls.c \
-		./src/os/sysmem.c \
-		./src/os/log.c \
 
-CSRS += ./src/hal/stm32f4xx_hal_msp.c \
-		./src/hal/stm32f4xx_hal_timebase_tim.c \
-		./src/hal/stm32f4xx_it.c \
-
-CSRC += ./src/hw/ethernet/ethernetif.c \
-		./src/hw/gpio/gpio.c \
-		./src/hw/timer/tim.c \
-		./src/hw/usart/usart.c \
-
-CSRC += ./src/main.c \
-
-INCDIR += ./config \
-		  ./src \
-		  ./src/hal \
-		  ./src/os \
-		  ./src/hw/ethernet \
-		  ./src/hw/gpio \
-		  ./src/hw/timer \
-		  ./src/hw/usart \
 
 
 
@@ -62,7 +40,7 @@ INCDIR += ./config \
 #
 
 # Compiler options
-USE_OPT = -Os -D$(MCU_MODEL_FAMILY) -DUSE_HAL_DRIVER -DUSE_STM324xG_EVAL -DUSE_USB_HS -DVERSION=\"$(GIT_VERSION)\"
+USE_OPT = -Os -D$(MCU_MODEL_FAMILY) -DUSE_HAL_DRIVER -DUSE_USB_HS -DVERSION=\"$(GIT_VERSION)\"
 
 # -ggdb -fomit-frame-pointer -falign-functions=16 
 

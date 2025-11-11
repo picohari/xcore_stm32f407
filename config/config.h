@@ -60,6 +60,43 @@ void Error_Handler(void);
 
 /* USER CODE BEGIN Private defines */
 
+/* Version string provided by makefile (shows git description tag on current branch) */
+#define VERSION_STRING      VERSION
+#define VERSION_STRING_LONG VERSION " built on " __DATE__ " " __TIME__
+
+
+/* Read out UUID codes */
+#define STM32_UUID         ((uint32_t *)0x1FFF7A10)       // F4
+
+/* Read out FLASH size */
+#define STM32_UUID_FLASH   ((uint32_t *)0x1FFF7A22)       // F4
+
+/* Read out chip case form */
+#define STM32_UUID_PACK		 ((uint32_t *)0x1FFF7BF0)       // F4
+
+/**
+* The IP Adresses of the system 
+*/
+
+/* Static IP Address */
+#define IP_ADDR0        (uint8_t) 192
+#define IP_ADDR1        (uint8_t) 168
+#define IP_ADDR2        (uint8_t) 0
+#define IP_ADDR3        (uint8_t) 164
+
+/* Gateway IP Address */
+#define GW_ADDR0        (uint8_t) 192
+#define GW_ADDR1        (uint8_t) 168
+#define GW_ADDR2        (uint8_t) 0
+#define GW_ADDR3        (uint8_t) 1
+   
+/* Netmask */
+#define NETMASK_ADDR0   (uint8_t) 255
+#define NETMASK_ADDR1   (uint8_t) 255
+#define NETMASK_ADDR2   (uint8_t) 255
+#define NETMASK_ADDR3   (uint8_t) 0
+
+
 /* USER CODE END Private defines */
 
 #ifdef __cplusplus

@@ -288,12 +288,12 @@ uint32_t              HAL_NAND_Read_Status(const NAND_HandleTypeDef *hnand);
 #define NAND_DEVICE1               0x70000000UL
 #define NAND_DEVICE2               0x80000000UL
 #else
-#define NAND_DEVICE                0x80000000UL
+#define NAND_DEVICE                0x70000000UL
 #endif /* FMC_Bank2_3 */
 #define NAND_WRITE_TIMEOUT         0x01000000UL
 
-#define CMD_AREA                   (1UL<<16U)  /* A16 = CLE high */
-#define ADDR_AREA                  (1UL<<17U)  /* A17 = ALE high */
+#define CMD_AREA                   (1UL<<17U)  /* A16 = CLE high */
+#define ADDR_AREA                  (1UL<<16U)  /* A17 = ALE high */
 
 #define NAND_CMD_AREA_A            ((uint8_t)0x00)
 #define NAND_CMD_AREA_B            ((uint8_t)0x01)

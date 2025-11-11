@@ -99,4 +99,5 @@ CSRC += $(HAL_SRC)/stm32f4xx_hal_adc.c \
 		#$(HAL_SRC)/stm32f4xx_hal_timebase_rtc_wakeup_template.c \
 		#$(HAL_SRC)/stm32f4xx_hal_timebase_tim_template.c \
 
+# Includes
 INCDIR += $(LIB_HAL)/Inc \

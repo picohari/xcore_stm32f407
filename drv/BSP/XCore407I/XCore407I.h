@@ -1,15 +1,15 @@
 /**
   ******************************************************************************
-  * @file    stm324xg_eval.h
-  * @author  MCD Application Team
-  * @version V2.2.2
-  * @date    22-April-2016
-  * @brief   This file contains definitions for STM324xG_EVAL's LEDs, 
-  *          push-buttons and COM ports hardware resources.
+  * @file    XCore407I.h
+  * @author  Harald W. Leschner (DK6YF) - H9 Laboratory Ltd.
+  * @version V1.2.0
+  * @date    08-November-2025
+  * @brief   This file contains definitions for STM32407i XCore EVK407i Board, 
+  *          LEDs, push-buttons and COM ports hardware resources.
   ******************************************************************************
   * @attention
   *
-  * <h2><center>&copy; COPYRIGHT(c) 2016 STMicroelectronics</center></h2>
+  * <h2><center>&copy; COPYRIGHT(c) 2025 DK6YF </center></h2>
   *
   * Redistribution and use in source and binary forms, with or without modification,
   * are permitted provided that the following conditions are met:
@@ -59,13 +59,6 @@ typedef enum
   LED4 = 3
 }Led_TypeDef;
 
-
-/** 
-  * @brief  Define for STM324xG_EVAL board  
-  */ 
-#if !defined (USE_STM324xG_EVAL)
- #define USE_STM324xG_EVAL
-#endif
 
 /** @addtogroup STM324xG_EVAL_LOW_LEVEL_LED STM324xG EVAL LOW LEVEL LED
   * @{
