@@ -47,18 +47,6 @@ Changed in file: stm32f4xx_hal_nand.h
 #define ADDR_AREA                  (uint32_t)(1<<16)  /* A16 = ALE high */
 #endif
 
-
-#define FMC_Bank2_3           FSMC_Bank2_3
-#define FMC_Bank2_3_R_BASE    FSMC_Bank2_3_R_BASE
-#define FMC_NAND_DEVICE       FSMC_NAND_DEVICE
-#define FMC_NAND_BANK2        FSMC_NAND_BANK2
-#define FMC_NAND_BANK3        FSMC_NAND_BANK3
-
-
 void fsmc_init(void);
-
-
-
-
 
 #endif /* __FLASH_DRIVE_H */

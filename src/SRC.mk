@@ -17,7 +17,7 @@ CSRC += ./src/hw/ethernet/ethernetif.c \
 		./src/hw/gpio/gpio.c \
 		./src/hw/timer/tim.c \
 		./src/hw/usart/usart.c \
-		./src/hw/nand_flash/fsmc_mx.c \
+		./src/hw/nand_flash/fsmc.c \
 
 
 # Main Application

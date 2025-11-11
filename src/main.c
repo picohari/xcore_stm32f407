@@ -35,7 +35,7 @@
 #include "tim.h"
 #include "usart.h"
 #include "gpio.h"
-#include "fsmc_mx.h"
+#include "fsmc.h"
 
 /* USER CODE END Includes */
 
@@ -87,53 +87,6 @@ void MX_FREERTOS_Init(void);
 void Register_printout(void);    /* Some hardware register printout on serial console */
 
 
-#include "stm32f4xx.h"
-
-// FMC NAND Bank3 addresses (adjust if you're using Bank2)
-#define NAND_ADDRESS_COMMAND    ((uint32_t)0x70000000)  // Command latch (A16=0, A17=1)
-#define NAND_ADDRESS_ADDRESS    ((uint32_t)0x70020000)  // Address latch (A16=1, A17=0)
-#define NAND_ADDRESS_DATA       ((uint32_t)0x70000000)  // Data (A16=0, A17=0)
-
-// NAND Commands
-#define NAND_CMD_READID         0x90
-
-// Write to NAND command register
-#define NAND_CMD(cmd)   (*(__IO uint8_t *)(NAND_ADDRESS_COMMAND)) = (cmd)
-
-// Write to NAND address register
-#define NAND_ADDR(addr) (*(__IO uint8_t *)(NAND_ADDRESS_ADDRESS)) = (addr)
-
-// Read from NAND data register
-#define NAND_READ()     (*(__IO uint8_t *)(NAND_ADDRESS_DATA))
-
-uint8_t nand_id[5] = {0};
-
-static void DirectNAND_ReadID(uint8_t *id_buffer)
-{
-    // 1. Enable FMC clock
-    RCC->AHB3ENR |= RCC_AHB3ENR_FSMCEN;
-    __DSB();
-    
-    // Small delay to ensure clock is stable
-    for(volatile int i = 0; i < 100; i++);
-    
-    // 2. Send Read ID command (0x90)
-    NAND_CMD(NAND_CMD_READID);
-    
-    // 3. Send address 0x00 (required by NAND Read ID command)
-    NAND_ADDR(0x00);
-    
-    // 4. Small delay for NAND to prepare data
-    for(volatile int i = 0; i < 100; i++);
-    
-    // 5. Read ID bytes (typically 5 bytes: Maker, Device, etc.)
-    for(int i = 0; i < 5; i++)
-    {
-        id_buffer[i] = NAND_READ();
-    }
-}
-
-
 /* USER CODE END PFP */
 
 /* Private user code ---------------------------------------------------------*/
@@ -173,17 +126,9 @@ int main(void)
   MX_USART3_UART_Init();
   MX_TIM3_Init();
   MX_TIM11_Init();
-  MX_FSMC_Init();
-
+  
   /* USER CODE BEGIN 2 */
-  //DirectNAND_ReadID(nand_id);
-
-  //static NAND_IDTypeDef flash_id;
-  
-  //HAL_NAND_Read_ID(&hnand1, &flash_id);
-  
-  //LOG_DEBUG("NAND Flash ID: 0x%02x, 0x%02x, 0x%02x, 0x%02x", flash_id.Maker_Id, flash_id.Device_Id,
-  //                                                           flash_id.Third_Id, flash_id.Fourth_Id );
+  fsmc_init();
 
   /* Start Hardware */
   //flashdrive_init();

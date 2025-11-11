@@ -29,17 +29,6 @@
 #endif
 
 /* Exported types ------------------------------------------------------------*/
-#ifdef CMD_AREA
-#warning CMD_AREA redefined for XCORE, warning is okay !
-#undef CMD_AREA 
-#define CMD_AREA                   (uint32_t)(1<<17)  /* A17 = CLE  high */
-#endif
-
-#ifdef ADDR_AREA
-#warning ADDR_AREA redefined for XCORE, warning is okay !
-#undef ADDR_AREA
-#define ADDR_AREA                  (uint32_t)(1<<16)  /* A16 = ALE high */
-#endif
 
 /* Exported constants --------------------------------------------------------*/
 

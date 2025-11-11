@@ -1,5 +1,5 @@
 # CPU & STARTUP CMSIS
-LIB_CMSIS = ./drv/CMSIS-5.9.0
+LIB_CMSIS = ./drv/CMSIS-5.6.0
 
 MCU_FAMILY_LOWERCASE = $(shell echo $(MCU_FAMILY) | tr '[:upper:]' '[:lower:]')
 
