@@ -84,7 +84,7 @@ void SystemClock_Config(void);
 void MX_FREERTOS_Init(void);
 
 /* USER CODE BEGIN PFP */
-void Register_printout(void);    /* Some hardware register printout on serial console */
+void Register_PrintOut(void);    /* Some hardware register printout on serial console */
 
 
 /* USER CODE END PFP */
@@ -123,7 +123,7 @@ int main(void)
 
   /* Initialize all configured peripherals */
   MX_GPIO_Init();
-  MX_USART3_UART_Init();
+  MX_USART3_Init();
   MX_TIM3_Init();
   MX_TIM11_Init();
   
@@ -142,7 +142,7 @@ int main(void)
 
 
   /* Print low-level info */
-  Register_printout();
+  Register_PrintOut();
 
   
   /* USER CODE END 2 */
@@ -235,7 +235,7 @@ int main(void)
   * @param  None
   * @retval None
   */
-void Register_printout(void)
+void Register_PrintOut(void)
 {
 
   /* Clear and put some information on the starting screen */
@@ -386,8 +386,8 @@ void SystemClock_Config(void)
   */
   RCC_ClkInitStruct.ClockType = RCC_CLOCKTYPE_HCLK | RCC_CLOCKTYPE_SYSCLK
                              | RCC_CLOCKTYPE_PCLK1 | RCC_CLOCKTYPE_PCLK2;
-  RCC_ClkInitStruct.SYSCLKSource = RCC_SYSCLKSOURCE_PLLCLK;
-  RCC_ClkInitStruct.AHBCLKDivider = RCC_SYSCLK_DIV1;
+  RCC_ClkInitStruct.SYSCLKSource   = RCC_SYSCLKSOURCE_PLLCLK;
+  RCC_ClkInitStruct.AHBCLKDivider  = RCC_SYSCLK_DIV1;
   RCC_ClkInitStruct.APB1CLKDivider = RCC_HCLK_DIV4;
   RCC_ClkInitStruct.APB2CLKDivider = RCC_HCLK_DIV2;
 

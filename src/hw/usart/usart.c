@@ -33,7 +33,7 @@ UART_HandleTypeDef huart3;
 
 /* USART3 init function */
 
-void MX_USART3_UART_Init(void)
+void MX_USART3_Init(void)
 {
 
   /* USER CODE BEGIN USART3_Init 0 */

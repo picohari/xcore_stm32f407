@@ -69,11 +69,11 @@ HAL_StatusTypeDef HAL_InitTick(uint32_t TickPriority)
    * ClockDivision = 0
    * Counter direction = Up
    */
-  htim1.Init.Period = (1000000U / 1000U) - 1U;
-  htim1.Init.Prescaler = uwPrescalerValue;
-  htim1.Init.ClockDivision = 0;
-  htim1.Init.CounterMode = TIM_COUNTERMODE_UP;
-  htim1.Init.AutoReloadPreload = TIM_AUTORELOAD_PRELOAD_DISABLE;
+  htim1.Init.Period             = (1000000U / 1000U) - 1U;
+  htim1.Init.Prescaler          = uwPrescalerValue;
+  htim1.Init.ClockDivision      = 0;
+  htim1.Init.CounterMode        = TIM_COUNTERMODE_UP;
+  htim1.Init.AutoReloadPreload  = TIM_AUTORELOAD_PRELOAD_DISABLE;
 
   status = HAL_TIM_Base_Init(&htim1);
   if (status == HAL_OK)
