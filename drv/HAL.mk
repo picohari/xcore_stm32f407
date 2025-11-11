@@ -44,7 +44,6 @@ CSRC += $(HAL_SRC)/stm32f4xx_hal_adc.c \
 		$(HAL_SRC)/stm32f4xx_hal_ltdc.c \
 		$(HAL_SRC)/stm32f4xx_hal_ltdc_ex.c \
 		$(HAL_SRC)/stm32f4xx_hal_mmc.c \
-		$(HAL_SRC)/stm32f4xx_hal_msp_template.c \
 		$(HAL_SRC)/stm32f4xx_hal_nand.c \
 		$(HAL_SRC)/stm32f4xx_hal_nor.c \
 		$(HAL_SRC)/stm32f4xx_hal_pccard.c \
@@ -95,6 +94,7 @@ CSRC += $(HAL_SRC)/stm32f4xx_hal_adc.c \
 		$(HAL_SRC)/stm32f4xx_ll_usb.c \
 		$(HAL_SRC)/stm32f4xx_ll_utils.c \
 
+		#$(HAL_SRC)/stm32f4xx_hal_msp_template.c \
 		#$(HAL_SRC)/stm32f4xx_hal_timebase_rtc_alarm_template.c \
 		#$(HAL_SRC)/stm32f4xx_hal_timebase_rtc_wakeup_template.c \
 		#$(HAL_SRC)/stm32f4xx_hal_timebase_tim_template.c \

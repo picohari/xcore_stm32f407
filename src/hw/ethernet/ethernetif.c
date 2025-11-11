@@ -31,6 +31,8 @@
 #include "cmsis_os.h"
 #include "lwip/tcpip.h"
 
+#include "log.h"
+
 /* Within 'USER CODE' section, code will be kept by default at each generation */
 /* USER CODE BEGIN 0 */
 
@@ -38,19 +40,19 @@
 
 /* Private define ------------------------------------------------------------*/
 /* The time to block waiting for input. */
-#define TIME_WAITING_FOR_INPUT ( portMAX_DELAY )
+#define TIME_WAITING_FOR_INPUT        ( portMAX_DELAY )
 /* Time to block waiting for transmissions to finish */
-#define ETHIF_TX_TIMEOUT (2000U)
+#define ETHIF_TX_TIMEOUT              (2000U)
 /* USER CODE BEGIN OS_THREAD_STACK_SIZE_WITH_RTOS */
 /* Stack size of the interface thread */
-#define INTERFACE_THREAD_STACK_SIZE ( 350 )
+#define INTERFACE_THREAD_STACK_SIZE   ( 350 )
 /* USER CODE END OS_THREAD_STACK_SIZE_WITH_RTOS */
 /* Network interface name */
 #define IFNAME0 's'
 #define IFNAME1 't'
 
 /* ETH Setting  */
-#define ETH_DMA_TRANSMIT_TIMEOUT               ( 20U )
+#define ETH_DMA_TRANSMIT_TIMEOUT      ( 20U )
 #define ETH_TX_BUFFER_MAX             ((ETH_TX_DESC_CNT) * 2U)
 
 /* USER CODE BEGIN 1 */
@@ -120,6 +122,7 @@ int32_t ETH_PHY_IO_DeInit (void);
 int32_t ETH_PHY_IO_ReadReg(uint32_t DevAddr, uint32_t RegAddr, uint32_t *pRegVal);
 int32_t ETH_PHY_IO_WriteReg(uint32_t DevAddr, uint32_t RegAddr, uint32_t RegVal);
 int32_t ETH_PHY_IO_GetTick(void);
+void print_phy_chip(void);
 
 dp83848_Object_t DP83848;
 dp83848_IOCtx_t  DP83848_IOCtx = {ETH_PHY_IO_Init,
@@ -258,7 +261,7 @@ static void low_level_init(struct netif *netif)
   /* create the task that handles the ETH_MAC */
 /* USER CODE BEGIN OS_THREAD_NEW_CMSIS_RTOS_V2 */
   memset(&attributes, 0x0, sizeof(osThreadAttr_t));
-  attributes.name = "EthIf";
+  attributes.name = "eth0";
   attributes.stack_size = INTERFACE_THREAD_STACK_SIZE;
   attributes.priority = osPriorityRealtime;
   osThreadNew(ethernetif_input, netif, &attributes);
@@ -269,6 +272,8 @@ static void low_level_init(struct netif *netif)
 /* USER CODE END PHY_PRE_CONFIG */
   /* Set PHY IO functions */
   DP83848_RegisterBusIO(&DP83848, &DP83848_IOCtx);
+
+  print_phy_chip();
 
   /* Initialize the DP83848 ETH PHY */
   if(DP83848_Init(&DP83848) != DP83848_STATUS_OK)
@@ -624,30 +629,30 @@ void HAL_ETH_MspInit(ETH_HandleTypeDef* ethHandle)
     PB13     ------> ETH_TXD1
     PG11     ------> ETH_TX_EN
     */
-    GPIO_InitStruct.Pin = GPIO_PIN_1|GPIO_PIN_4|GPIO_PIN_5;
-    GPIO_InitStruct.Mode = GPIO_MODE_AF_PP;
-    GPIO_InitStruct.Pull = GPIO_NOPULL;
+    GPIO_InitStruct.Pin   = GPIO_PIN_1 | GPIO_PIN_4 | GPIO_PIN_5;
+    GPIO_InitStruct.Mode  = GPIO_MODE_AF_PP;
+    GPIO_InitStruct.Pull  = GPIO_NOPULL;
     GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_VERY_HIGH;
     GPIO_InitStruct.Alternate = GPIO_AF11_ETH;
     HAL_GPIO_Init(GPIOC, &GPIO_InitStruct);
 
-    GPIO_InitStruct.Pin = GPIO_PIN_1|GPIO_PIN_2|GPIO_PIN_7;
-    GPIO_InitStruct.Mode = GPIO_MODE_AF_PP;
-    GPIO_InitStruct.Pull = GPIO_NOPULL;
+    GPIO_InitStruct.Pin   = GPIO_PIN_1 | GPIO_PIN_2 | GPIO_PIN_7;
+    GPIO_InitStruct.Mode  = GPIO_MODE_AF_PP;
+    GPIO_InitStruct.Pull  = GPIO_NOPULL;
     GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_VERY_HIGH;
     GPIO_InitStruct.Alternate = GPIO_AF11_ETH;
     HAL_GPIO_Init(GPIOA, &GPIO_InitStruct);
 
-    GPIO_InitStruct.Pin = GPIO_PIN_12|GPIO_PIN_13;
-    GPIO_InitStruct.Mode = GPIO_MODE_AF_PP;
-    GPIO_InitStruct.Pull = GPIO_NOPULL;
+    GPIO_InitStruct.Pin   = GPIO_PIN_12 | GPIO_PIN_13;
+    GPIO_InitStruct.Mode  = GPIO_MODE_AF_PP;
+    GPIO_InitStruct.Pull  = GPIO_NOPULL;
     GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_VERY_HIGH;
     GPIO_InitStruct.Alternate = GPIO_AF11_ETH;
     HAL_GPIO_Init(GPIOB, &GPIO_InitStruct);
 
-    GPIO_InitStruct.Pin = GPIO_PIN_11;
-    GPIO_InitStruct.Mode = GPIO_MODE_AF_PP;
-    GPIO_InitStruct.Pull = GPIO_NOPULL;
+    GPIO_InitStruct.Pin   = GPIO_PIN_11;
+    GPIO_InitStruct.Mode  = GPIO_MODE_AF_PP;
+    GPIO_InitStruct.Pull  = GPIO_NOPULL;
     GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_VERY_HIGH;
     GPIO_InitStruct.Alternate = GPIO_AF11_ETH;
     HAL_GPIO_Init(GPIOG, &GPIO_InitStruct);
@@ -682,11 +687,11 @@ void HAL_ETH_MspDeInit(ETH_HandleTypeDef* ethHandle)
     PB13     ------> ETH_TXD1
     PG11     ------> ETH_TX_EN
     */
-    HAL_GPIO_DeInit(GPIOC, GPIO_PIN_1|GPIO_PIN_4|GPIO_PIN_5);
+    HAL_GPIO_DeInit(GPIOC, GPIO_PIN_1 | GPIO_PIN_4 | GPIO_PIN_5);
 
-    HAL_GPIO_DeInit(GPIOA, GPIO_PIN_1|GPIO_PIN_2|GPIO_PIN_7);
+    HAL_GPIO_DeInit(GPIOA, GPIO_PIN_1 | GPIO_PIN_2 | GPIO_PIN_7);
 
-    HAL_GPIO_DeInit(GPIOB, GPIO_PIN_12|GPIO_PIN_13);
+    HAL_GPIO_DeInit(GPIOB, GPIO_PIN_12 | GPIO_PIN_13);
 
     HAL_GPIO_DeInit(GPIOG, GPIO_PIN_11);
 
@@ -915,6 +920,49 @@ void HAL_ETH_TxFreeCallback(uint32_t * buff)
 }
 
 /* USER CODE BEGIN 8 */
+void print_phy_chip(void)
+{
+  /* Detect PHY chip */
+  uint32_t phy_id1 = 0, phy_id2 = 0;
+  uint8_t revision = 0;
+  char phy_name[36];
 
+  // --- Local constants (static) ---
+  static const uint16_t PHY_ID1_REG = 0x02;
+  static const uint16_t PHY_ID2_REG = 0x03;
+
+  // --- TI DP83848 ---
+  static const uint16_t TI_PHY_ID1       = 0x2000;
+  static const uint16_t TI_PHY_ID2       = 0x5C90;
+  static const uint16_t TI_PHY_ID2_MASK  = 0xFFF0;
+
+  // --- Microchip LAN8720 ---
+  static const uint16_t MCHP_PHY_ID1     = 0x0007;
+  static const uint16_t MCHP_PHY_ID2     = 0xC0F0;
+  static const uint16_t MCHP_PHY_ID2_MASK= 0xFFF0;
+
+  // --- Read PHY ID registers ---
+  HAL_ETH_ReadPHYRegister(&heth, DP83848_PHY_ADDRESS, PHY_ID1_REG, &phy_id1);
+  HAL_ETH_ReadPHYRegister(&heth, DP83848_PHY_ADDRESS, PHY_ID2_REG, &phy_id2);
+
+  revision = phy_id2 & 0x000F;
+
+  // --- Identify PHY type ---
+  if (phy_id1 == TI_PHY_ID1 &&
+      (phy_id2 & TI_PHY_ID2_MASK) == (TI_PHY_ID2 & TI_PHY_ID2_MASK)) {
+      sprintf(phy_name, "DP83848");     // 7 chars
+  }
+  else if (phy_id1 == MCHP_PHY_ID1 &&
+           (phy_id2 & MCHP_PHY_ID2_MASK) == (MCHP_PHY_ID2 & MCHP_PHY_ID2_MASK)) {
+      sprintf(phy_name, "LAN8720");     // 7 chars
+  }
+  else {
+      sprintf(phy_name, "Unknown PHY"); // 11 chars 
+  }
+
+  // --- Output result ---
+  //LOG_DEBUG("PHY ID read: 0x%04lx%04lx", phy_id1, phy_id2);
+  LOG_DEBUG("ETH PHY:    %s (Rev %u)", phy_name, revision); // 21 chars + 1 for rev
+}
 /* USER CODE END 8 */
 

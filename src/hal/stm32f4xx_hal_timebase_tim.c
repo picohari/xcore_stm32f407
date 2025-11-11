@@ -55,7 +55,7 @@ HAL_StatusTypeDef HAL_InitTick(uint32_t TickPriority)
   HAL_RCC_GetClockConfig(&clkconfig, &pFLatency);
 
   /* Compute TIM1 clock */
-      uwTimclock = 2*HAL_RCC_GetPCLK2Freq();
+      uwTimclock = 2 * HAL_RCC_GetPCLK2Freq();
 
   /* Compute the prescaler value to have TIM1 counter clock equal to 1MHz */
   uwPrescalerValue = (uint32_t) ((uwTimclock / 1000000U) - 1U);
@@ -125,4 +125,3 @@ void HAL_ResumeTick(void)
   /* Enable TIM1 Update interrupt */
   __HAL_TIM_ENABLE_IT(&htim1, TIM_IT_UPDATE);
 }
-

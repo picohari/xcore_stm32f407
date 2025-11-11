@@ -150,6 +150,7 @@ int main(void)
   /* Init scheduler */
   osKernelInitialize();  /* Call init function for freertos objects (in cmsis_os2.c) */
 
+  //MX_LWIP_Init();
   MX_FREERTOS_Init();
 
   /* Setup Threads */
@@ -159,17 +160,10 @@ int main(void)
   osKernelStart();
 
   /* We should never get here as control is now taken by the scheduler */
-  LOG_DEBUG("Upsi");
-
-  /* Infinite loop */
-  /* USER CODE BEGIN WHILE */
   while (1)
   {
-    /* USER CODE END WHILE */
 
-    /* USER CODE BEGIN 3 */
   }
-  /* USER CODE END 3 */
 }
 
 
@@ -325,16 +319,11 @@ void Register_printout(void)
   LOG_DEBUG("CLK:   %d MHz", SystemCoreClock / 1000000UL);
 
   /* NAND flash drive */
-  //flashdrive_init();
-  
   static NAND_IDTypeDef flash_id;
-  
   HAL_NAND_Read_ID(&hnand1, &flash_id);
-  
   LOG_DEBUG("NAND Flash ID: 0x%02x, 0x%02x, 0x%02x, 0x%02x", flash_id.Maker_Id, flash_id.Device_Id,
                                                              flash_id.Third_Id, flash_id.Fourth_Id );
   
-  #if 0
   LOG_PRINTF("NAND Flash: ");
   if ((flash_id.Maker_Id == 0xEC) && (flash_id.Device_Id == 0xF1)
     && (flash_id.Third_Id == 0x80) && (flash_id.Fourth_Id == 0x15))
@@ -353,9 +342,8 @@ void Register_printout(void)
   }
   else
   {
-    LOG_DEBUG("Unknow type");
+    LOG_DEBUG("Unknown type");
   }
-  #endif
 }
 
 
