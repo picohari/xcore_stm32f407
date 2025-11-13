@@ -22,7 +22,7 @@
 
 NAND_HandleTypeDef hnand1; 	/* NAND handle */
 
-void fsmc_init(void) 
+void MX_FSMC_Init(void) 
 {
 
 	GPIO_InitTypeDef GPIO_Init_Structure; 

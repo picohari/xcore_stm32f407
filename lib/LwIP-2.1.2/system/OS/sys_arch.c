@@ -39,7 +39,7 @@
 
 #if !NO_SYS
 
-#include "cmsis_os.h"
+#include "cmsis_os2.h"
 
 #if defined(LWIP_PROVIDE_ERRNO)
 int errno;

@@ -97,7 +97,7 @@ void HardFault_Handler(void)
   );
 
   /* USER CODE END HardFault_IRQn 0 */
-  while (1)
+  while(1)
   {
     /* USER CODE BEGIN W1_HardFault_IRQn 0 */
     /* USER CODE END W1_HardFault_IRQn 0 */
@@ -127,8 +127,8 @@ void HardFault_Handler_C(uint32_t *hardfault_args)
     stacked_pc = ((uint32_t)hardfault_args[6]);
     stacked_psr = ((uint32_t)hardfault_args[7]);
 
-    cfsr = (*((volatile uint32_t *)(0xE000ED28)));
-    bus_fault_address = (*((volatile uint32_t *)(0xE000ED38)));
+    cfsr                    = (*((volatile uint32_t *)(0xE000ED28)));
+    bus_fault_address       = (*((volatile uint32_t *)(0xE000ED38)));
     memmanage_fault_address = (*((volatile uint32_t *)(0xE000ED34)));
 
     // Set breakpoint here and inspect variables

@@ -23,7 +23,7 @@
 #include <string.h>
 
 #include "config.h"
-#include "cmsis_os.h"
+#include "cmsis_os2.h"
 #include "lwip.h"
 #include "XCore407I.h"
 
@@ -76,16 +76,14 @@ const osThreadAttr_t led1_attr = {
 };
 osThreadId_t led1_id;
 
-
 /* USER CODE END PV */
 
 /* Private function prototypes -----------------------------------------------*/
 void SystemClock_Config(void);
-void MX_FREERTOS_Init(void);
+void Tasks_Setup(void);         /* Startup tasks in freertos.c */
+void Register_PrintOut(void);   /* Some hardware register printout on serial console */
 
 /* USER CODE BEGIN PFP */
-void Register_PrintOut(void);    /* Some hardware register printout on serial console */
-
 
 /* USER CODE END PFP */
 
@@ -118,20 +116,14 @@ int main(void)
   SystemClock_Config();
 
   /* USER CODE BEGIN SysInit */
-
-  /* USER CODE END SysInit */
-
   /* Initialize all configured peripherals */
   MX_GPIO_Init();
   MX_USART3_Init();
   MX_TIM3_Init();
   MX_TIM11_Init();
-  
-  /* USER CODE BEGIN 2 */
-  fsmc_init();
+  MX_FSMC_Init();
 
-  /* Start Hardware */
-  //flashdrive_init();
+  /* Start more hardware */
   
   /* Configure LEDs */
   BSP_LED_Init(LED1);
@@ -140,30 +132,29 @@ int main(void)
   BSP_LED_Init(LED4);
   BSP_JoyStick_Init();
 
+  /* USER CODE END SysInit */
 
+  
+  /* USER CODE BEGIN 2 */
   /* Print low-level info */
   Register_PrintOut();
 
-  
   /* USER CODE END 2 */
   
   /* Init scheduler */
-  osKernelInitialize();  /* Call init function for freertos objects (in cmsis_os2.c) */
+  osKernelInitialize();   /* Call init function for freertos objects (in cmsis_os2.c) */
 
-  //MX_LWIP_Init();
-  MX_FREERTOS_Init();
+  /* Setup and start all tasks here */
+  Tasks_Setup();
 
-  /* Setup Threads */
+  /* Setup LED debug thread */
   led1_id = osThreadNew(LED1_thread, NULL, &led1_attr);
 
   /* Start scheduler */
   osKernelStart();
 
   /* We should never get here as control is now taken by the scheduler */
-  while (1)
-  {
-
-  }
+  while(1) { }
 }
 
 
@@ -321,9 +312,11 @@ void Register_PrintOut(void)
   /* NAND flash drive */
   static NAND_IDTypeDef flash_id;
   HAL_NAND_Read_ID(&hnand1, &flash_id);
+  /*
   LOG_DEBUG("NAND Flash ID: 0x%02x, 0x%02x, 0x%02x, 0x%02x", flash_id.Maker_Id, flash_id.Device_Id,
                                                              flash_id.Third_Id, flash_id.Fourth_Id );
-  
+  */
+ 
   LOG_PRINTF("NAND Flash: ");
   if ((flash_id.Maker_Id == 0xEC) && (flash_id.Device_Id == 0xF1)
     && (flash_id.Third_Id == 0x80) && (flash_id.Fourth_Id == 0x15))
@@ -436,9 +429,7 @@ void Error_Handler(void)
   /* User can add his own implementation to report the HAL error return state */
   __disable_irq();
   BSP_LED_On(LED4);
-  while (1)
-  {
-  }
+  while(1) { }
   /* USER CODE END Error_Handler_Debug */
 }
 #ifdef USE_FULL_ASSERT

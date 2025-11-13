@@ -21,10 +21,11 @@
 #include "FreeRTOS.h"
 #include "task.h"
 #include "config.h"
-#include "cmsis_os.h"
+#include "cmsis_os2.h"
 
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
+#include "lwip.h"
 
 /* USER CODE END Includes */
 
@@ -46,31 +47,54 @@
 /* Private variables ---------------------------------------------------------*/
 /* USER CODE BEGIN Variables */
 
-/* USER CODE END Variables */
-/* Definitions for defaultTask */
-osThreadId_t defaultTaskHandle;
-const osThreadAttr_t defaultTask_attributes = {
-  .name = "defaultTask",
-  .stack_size = 128 * 8,
+/* Definitions for startupTask */
+osThreadId_t startupTask_id;
+const osThreadAttr_t startupTask_attr = {
+  .name = "startup_task",
+  .stack_size = configMINIMAL_STACK_SIZE * 10,
   .priority = (osPriority_t) osPriorityNormal,
 };
 
+/* Definitions for monitorTask */
+osThreadId_t monitorTask_id;
+const osThreadAttr_t monitorTask_attr = {
+  .name = "monitor_task",
+  .stack_size = configMINIMAL_STACK_SIZE * 8,
+  .priority = (osPriority_t) osPriorityNormal,
+};
+
+/* USER CODE END Variables */
+
 /* Private function prototypes -----------------------------------------------*/
 /* USER CODE BEGIN FunctionPrototypes */
+void TASKS_start(void *argument);
+void MONITOR_task(void *argument);
 
 /* USER CODE END FunctionPrototypes */
 
-void StartDefaultTask(void *argument);
 
-extern void MX_LWIP_Init(void);
-void MX_FREERTOS_Init(void); /* (MISRA C 2004 rule 8.1) */
+/*
+Some task watermarks: max/min in words | (max/min in bytes)
+
+startup_task:  182/116 |   (728/464)
+lwip_task:    1013/967 | (4052/3868)
+monitor_task:  245/124 |   (980/496)
+
+Returns the high water mark of the stack associated with xTask.
+That is, the minimum free stack space there has been (in words, so on a 32 bit machine a value of 1 means 4 bytes) since the task started.
+The smaller the returned number the closer the task has come to overflowing its stack.
+
+*/
+
+
+void Tasks_Setup(void); /* (MISRA C 2004 rule 8.1) */
 
 /**
-  * @brief  FreeRTOS initialization
+  * @brief  FreeRTOS tasks and threads initialization
   * @param  None
   * @retval None
   */
-void MX_FREERTOS_Init(void) {
+void Tasks_Setup(void) {
   /* USER CODE BEGIN Init */
 
   /* USER CODE END Init */
@@ -92,8 +116,10 @@ void MX_FREERTOS_Init(void) {
   /* USER CODE END RTOS_QUEUES */
 
   /* Create the thread(s) */
-  /* creation of defaultTask */
-  defaultTaskHandle = osThreadNew(StartDefaultTask, NULL, &defaultTask_attributes);
+  /* Creation of StartupTask */
+  startupTask_id = osThreadNew(TASKS_start, NULL, &startupTask_attr);
+
+  // monitorTask_id = osThreadNew(MONITOR_task, NULL, &monitorTask_attr);  
 
   /* USER CODE BEGIN RTOS_THREADS */
   /* add threads, ... */
@@ -105,27 +131,55 @@ void MX_FREERTOS_Init(void) {
 
 }
 
-/* USER CODE BEGIN Header_StartDefaultTask */
+
+
+
 /**
-  * @brief  Function implementing the defaultTask thread.
+  * @brief  Function starting all defined threads.
   * @param  argument: Not used
   * @retval None
   */
-/* USER CODE END Header_StartDefaultTask */
-void StartDefaultTask(void *argument)
+void TASKS_start(void *argument)
 {
   (void) argument; /* Unused */
 
-  /* init code for LWIP */
-  MX_LWIP_Init();
-  /* USER CODE BEGIN StartDefaultTask */
+  /* Start LWIP */
+  LWIP_start();
+
+
+
+  /* Terminate self */
+  osThreadExit();   // or vTaskDelete(NULL);
+
   /* Infinite loop */
-  for(;;)
-  {
-    osDelay(1);
-  }
-  /* USER CODE END StartDefaultTask */
+  //for(;;) { osDelay(1); }
 }
+
+
+
+void MONITOR_task(void *argument)
+{
+  
+  (void) argument;
+  //osThreadId_t thread_id = (osThreadId_t)argument;
+
+  for (;;)
+  {
+      UBaseType_t watermark = uxTaskGetStackHighWaterMark(monitorTask_id);
+      const char *name = pcTaskGetName(monitorTask_id);
+
+      LOG_DEBUG("[Monitor]: %s | Stack min free: %lu words (%lu bytes)\r\n",
+              name,
+              (unsigned long)watermark,
+              (unsigned long)(watermark * sizeof(StackType_t)));
+
+      osDelay(5000);
+  }
+}
+
+
+
+
 
 /* Private application code --------------------------------------------------*/
 /* USER CODE BEGIN Application */

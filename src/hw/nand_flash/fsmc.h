@@ -36,17 +36,17 @@ Changed in file: stm32f4xx_hal_nand.h
 
 */
 #ifdef CMD_AREA
-#warning CMD_AREA redefined for XCORE, warning is okay !!
+/* #warning CMD_AREA redefined for XCORE, warning is okay !! */
 #undef CMD_AREA 
 #define CMD_AREA                   (uint32_t)(1<<17)  /* A17 = CLE  high */
 #endif
 
 #ifdef ADDR_AREA
-#warning ADDR_AREA redefined for XCORE, warning is okay !!
+/* #warning ADDR_AREA redefined for XCORE, warning is okay !! */
 #undef ADDR_AREA
 #define ADDR_AREA                  (uint32_t)(1<<16)  /* A16 = ALE high */
 #endif
 
-void fsmc_init(void);
+void MX_FSMC_Init(void);
 
 #endif /* __FLASH_DRIVE_H */

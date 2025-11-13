@@ -28,7 +28,7 @@
 #include "ethernetif.h"
 #include "dp83848.h"
 #include <string.h>
-#include "cmsis_os.h"
+#include "cmsis_os2.h"
 #include "lwip/tcpip.h"
 
 #include "log.h"

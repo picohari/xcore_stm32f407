@@ -1,0 +1,3 @@
+[submodule "lib/lwip"]
+    path = lib/LwIP-2.2.2
+    url = https://github.com/picohari/lwip.git

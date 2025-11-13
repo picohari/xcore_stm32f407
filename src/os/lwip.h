@@ -47,8 +47,11 @@
 /* Global Variables ----------------------------------------------------------*/
 extern ETH_HandleTypeDef heth;
 
+/* Thread handles */
+extern osThreadId_t lwipThread_id;
+
 /* LWIP init function */
-void MX_LWIP_Init(void);
+void LWIP_start(void);
 
 #if !WITH_RTOS
 /* USER CODE BEGIN 1 */
