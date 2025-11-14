@@ -27,6 +27,7 @@ include ./drv/BSP.mk
 # 2. Libraries (Third Party)
 include ./lib/FreeRTOS.mk
 include ./lib/LwIP.mk
+include ./lib/UGFX.mk
 
 # 3. OS kernel and HAL
 include ./src/SRC.mk
