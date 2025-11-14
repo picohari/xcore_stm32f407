@@ -87,6 +87,7 @@ void NMI_Handler(void)
 void HardFault_Handler(void)
 {
   /* USER CODE BEGIN HardFault_IRQn 0 */
+  #if 0
   __asm volatile
   (
       " tst lr, #4                                                \n"
@@ -95,6 +96,7 @@ void HardFault_Handler(void)
       " mrsne r0, psp                                             \n"
       " b HardFault_Handler_C                                     \n"
   );
+  #endif
 
   /* USER CODE END HardFault_IRQn 0 */
   while(1)
@@ -104,6 +106,7 @@ void HardFault_Handler(void)
   }
 }
 
+#if 0
 void HardFault_Handler_C(uint32_t *hardfault_args)
 {
     volatile uint32_t stacked_r0;
@@ -134,6 +137,7 @@ void HardFault_Handler_C(uint32_t *hardfault_args)
     // Set breakpoint here and inspect variables
     while(1);
 }
+#endif
 
 /**
   * @brief This function handles Memory management fault.
