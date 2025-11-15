@@ -21,11 +21,15 @@
 #include "usart.h"
 
 #include <stdio.h>
-#include "cmsis_os2.h"
+//#include "cmsis_os2.h"
+
+
+#include "log.h"
 
 /* USER CODE BEGIN 0 */
-//xQueueHandle   rx_char_queue;     /* queues the received character from ISR */
-osMessageQueueId_t rx_char_queue;
+xQueueHandle   rx_char_queue;     /* queues the received character from ISR */
+//osMessageQueueId_t rx_char_queue;
+uint8_t rx_byte;
 
 /* USER CODE END 0 */
 
@@ -58,13 +62,17 @@ void MX_USART3_Init(void)
   /* USER CODE BEGIN USART3_Init 2 */
 
   /* Switch interrupt on (direct feed into rx_buffer */
-  __HAL_UART_ENABLE_IT(&huart3, UART_IT_RXNE);
+  //__HAL_UART_ENABLE_IT(&huart3, UART_IT_RXNE);    // enable interrupt
+  HAL_NVIC_SetPriority(USART3_IRQn, configLIBRARY_LOWEST_INTERRUPT_PRIORITY, 1);
+  HAL_NVIC_EnableIRQ(USART3_IRQn);
+  HAL_UART_Receive_IT(&huart3, &rx_byte, 1);      // receive 1 byte
 
   /* Set stdout buffer to 0 for immediate output of printf via _write() */
   setbuf(stdout, NULL);
 
   /* Initalize char receive queue */
-  rx_char_queue = osMessageQueueNew(QUEUE_LENGTH, QUEUE_ITEM_SIZE, NULL);
+  //rx_char_queue = osMessageQueueNew(QUEUE_LENGTH, QUEUE_ITEM_SIZE, NULL);
+  rx_char_queue = xQueueCreate(QUEUE_ITEM_SIZE, 1);
 
   /* USER CODE END USART3_Init 2 */
 
@@ -132,29 +140,46 @@ void HAL_UART_MspDeInit(UART_HandleTypeDef* uartHandle)
 
 /* USER CODE BEGIN 1 */
 
-void USARTx_IRQHandler(void)
+//void USARTx_IRQHandler(void)
+void HAL_UART_RxCpltCallback(UART_HandleTypeDef *huart)
 {
-  // We handle RX here, but TX is handled by HAL_UART implementation...
-  int32_t const flag = __HAL_UART_GET_FLAG(&huart3, UART_FLAG_RXNE);
-  int32_t const it_source = __HAL_UART_GET_IT_SOURCE(&huart3, UART_IT_RXNE);
+  if (huart->Instance == USART3) {
+    // We handle RX here, but TX is handled by HAL_UART implementation...
+    //int32_t const flag = __HAL_UART_GET_FLAG(&huart3, UART_FLAG_RXNE);
+    //int32_t const it_source = __HAL_UART_GET_IT_SOURCE(&huart3, UART_IT_RXNE);
 
-  if ((flag != RESET) && (it_source != RESET)) {
-
+    //if ((flag == SET) /* && (it_source != RESET) */ ) {
+      
       // RX: Read data from data register
       char const c = (char)(huart3.Instance->DR & (uint8_t)0x00FF);
 
+      static portBASE_TYPE xHigherPriorityTaskWoken = pdFALSE;
+
+      /* Put the character in queue*/
+      xQueueSendToBackFromISR(rx_char_queue, &c, &xHigherPriorityTaskWoken);
+
+      portEND_SWITCHING_ISR(xHigherPriorityTaskWoken);
+      
       // Put the character into CMSIS-RTOS2 message queue
       // NOTE: CMSIS-RTOS2 does *not* have FromISR variants — it is ISR-safe internally
-      osStatus_t status = osMessageQueuePut(rx_char_queue, &c, 0, 0);
-
+      //osStatus_t status = osMessageQueuePut(rx_char_queue, &rx_byte, 0, 0);
+      
       // Optional: you can request a context switch manually if needed
       // but CMSIS-RTOS2 handles it automatically on return from ISR
-      (void)status;  // suppress unused warning if not checked
+      //(void)status;  // suppress unused warning if not checked
+      
+      
+      //LOG_DEBUG("RX: %c, %u %u", c, flag, it_source);
+      
+      HAL_UART_Receive_IT(&huart3, &rx_byte, 1);  // restart reception
+        
 
-  } else {
+    //} else {
       // TX as usual ...
-      HAL_UART_IRQHandler(&huart3);
+      //HAL_UART_IRQHandler(&huart3);
+    //}
   }
+  
 
 }
 /* USER CODE END 1 */

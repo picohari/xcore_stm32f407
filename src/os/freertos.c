@@ -26,6 +26,7 @@
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
 #include "lwip.h"
+#include "cli_task.h"
 
 /* USER CODE END Includes */
 
@@ -59,6 +60,14 @@ const osThreadAttr_t startupTask_attr = {
 osThreadId_t monitorTask_id;
 const osThreadAttr_t monitorTask_attr = {
   .name = "monitor_task",
+  .stack_size = configMINIMAL_STACK_SIZE * 8,
+  .priority = (osPriority_t) osPriorityNormal,
+};
+
+/* Definitions for cliTask */
+osThreadId_t cliTask_id;
+const osThreadAttr_t cliTask_attr = {
+  .name = "cli_thread",
   .stack_size = configMINIMAL_STACK_SIZE * 8,
   .priority = (osPriority_t) osPriorityNormal,
 };
@@ -117,9 +126,10 @@ void Tasks_Setup(void) {
 
   /* Create the thread(s) */
   /* Creation of StartupTask */
-  startupTask_id = osThreadNew(TASKS_start, NULL, &startupTask_attr);
+  startupTask_id  = osThreadNew(TASKS_start,  NULL,   &startupTask_attr);
+  cliTask_id      = osThreadNew(CLI_thread,   NULL,   &cliTask_attr);
+  //monitorTask_id  = osThreadNew(MONITOR_task, NULL,   &monitorTask_attr);  
 
-  // monitorTask_id = osThreadNew(MONITOR_task, NULL, &monitorTask_attr);  
 
   /* USER CODE BEGIN RTOS_THREADS */
   /* add threads, ... */

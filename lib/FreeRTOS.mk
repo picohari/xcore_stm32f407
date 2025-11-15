@@ -32,3 +32,11 @@ INCDIR += $(LIB_FREERTOS)/include \
 CSRC    += $(LIB_CMSIS_RTOS)/cmsis_os2.c \
 
 INCDIR  += $(LIB_CMSIS_RTOS)/ \
+
+
+# Extras / Addons
+LIB_EXTRA = ./lib/FreeRTOS-Plus/Source
+
+CSRC 	+= $(LIB_EXTRA)/FreeRTOS-Plus-CLI/FreeRTOS_CLI.c \
+
+INCDIR 	+= $(LIB_EXTRA)/FreeRTOS-Plus-CLI/ \

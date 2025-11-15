@@ -27,6 +27,9 @@ extern "C" {
 
 /* Includes ------------------------------------------------------------------*/
 #include "config.h"
+//#include "cmsis_os2.h"
+#include "FreeRTOS.h"
+#include "queue.h"
 
 /* USER CODE BEGIN Includes */
 
@@ -43,9 +46,10 @@ extern UART_HandleTypeDef huart3;
 void MX_USART3_Init(void);
 
 /* USER CODE BEGIN Prototypes */
-//extern xQueueHandle rx_char_queue;
+extern xQueueHandle rx_char_queue;
+//extern osMessageQueueId_t rx_char_queue;
 
-void USARTx_IRQHandler(void);
+//void USARTx_IRQHandler(void);
 
 /* USER CODE END Prototypes */
 

@@ -234,4 +234,11 @@ void ETH_IRQHandler(void)
 
 /* USER CODE BEGIN 1 */
 
+#include "usart.h"
+
+void USART3_IRQHandler(void)
+{
+  HAL_UART_IRQHandler(&huart3);
+}
+
 /* USER CODE END 1 */

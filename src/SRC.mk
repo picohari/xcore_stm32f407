@@ -19,6 +19,9 @@ CSRC += ./src/hw/usart/usart.c \
 		./src/hw/ethernet/ethernetif.c \
 		./src/hw/nand_flash/fsmc.c \
 
+# Addons & Modules
+CSRC += ./src/cli/cli_task.c \
+		./src/cli/cli_commands.c \
 
 # Main Application
 CSRC += ./src/main.c \
@@ -36,4 +39,5 @@ INCDIR += ./config \
 		  ./src \
 		  ./src/hal \
 		  ./src/os \
+		  ./src/cli \
 
