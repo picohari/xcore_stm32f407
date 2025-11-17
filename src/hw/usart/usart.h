@@ -46,8 +46,8 @@ extern UART_HandleTypeDef huart3;
 void MX_USART3_Init(void);
 
 /* USER CODE BEGIN Prototypes */
-extern xQueueHandle rx_char_queue;
-//extern osMessageQueueId_t rx_char_queue;
+extern xQueueHandle xRxQueue;
+//extern osMessageQueueId_t xRxQueue;
 
 //void USARTx_IRQHandler(void);
 

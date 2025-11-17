@@ -1,6 +1,4 @@
 
-#define BUFFER_LEN 32
-#define CLI_BUFFER_SIZE   1024
 
 #include <stdio.h>
 #include <stdarg.h>
@@ -19,12 +17,14 @@
 
 
 
+#define BUFFER_LEN 32
+#define CLI_BUFFER_SIZE   1024
+
 
 static char input[BUFFER_LEN];
 static char input_b[BUFFER_LEN];
 
 static char send_buffer[CLI_BUFFER_SIZE];
-
 
 static void cli_writef (const char * format, ...)
 {
@@ -50,12 +50,11 @@ void CLI_thread(void *argument)
 
   (void) argument;
 
-  static unsigned int saved = 0;
-  
+  static uint8_t saved = 0;
   static uint8_t index = 0;
-  uint8_t rx_char;
+  static uint8_t printPrompt = 1;
 
-  static uint32_t printPrompt = 1;
+  uint8_t rx_char;
 
   char *pcOutputString;
   portBASE_TYPE xReturned;
@@ -66,13 +65,12 @@ void CLI_thread(void *argument)
   vRegisterSampleCLICommands();
 
   osDelay(1000);
-  cli_writef("\r\n");
 
   while(1) {
 
     /* Do we have to print the prompt? */
     if(printPrompt) {
-      cli_writef("\033[0;32\033[mstm32\033[m:> ");
+      cli_writef("\r\n\033[0;32\033[mstm32\033[m:> ");
       //vt100_puts("> ");
       
       printPrompt = 0;
@@ -80,8 +78,8 @@ void CLI_thread(void *argument)
     }
 
 
-    //int const queue_rc = osMessageQueueGet(rx_char_queue, &rx_char, NULL, 0);
-    int const queue_rc = xQueueReceive(rx_char_queue, &rx_char, portMAX_DELAY);
+    //int const queue_rc = osMessageQueueGet(xRxQueue, &rx_char, NULL, 0);
+    int const queue_rc = xQueueReceive(xRxQueue, &rx_char, portMAX_DELAY);
     if (queue_rc == pdFALSE) {
         index = 0;
         continue; // Try again
@@ -90,8 +88,8 @@ void CLI_thread(void *argument)
     /* We have a character to process */
     //LOG_DEBUG("got:'%c'", rx_char);
 
-    /* Check for simple line control characters */
-    if(((rx_char == 010) || (rx_char == 0x7f)) && index) {
+    /* Check for simple line control characters (LF || DEL)*/
+    if(((rx_char == 0x10) || (rx_char == 0x7f)) && index) {
 
       /* User pressed backspace */
       cli_writef("\010 \010");    /* Obliterate character */
@@ -130,6 +128,12 @@ void CLI_thread(void *argument)
         //vt100_putc(rx_char);
 
     } else if(rx_char == '\r') {
+
+      /* Skip if empty input */
+      if(index == 0) {
+        printPrompt = 1;
+        continue;
+      }
 
       /* NULL Terminate anything we have received */
       input[index] = '\0';

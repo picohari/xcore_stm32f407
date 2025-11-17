@@ -5,46 +5,52 @@
         <h1>Websockets</h1>
         <div id="status_box" class="alert alert-info">{{ isConnected ? "Connected" : "Disconnected" }}</div>
       </div>
-      <div>
-        <h3>LED 4</h3>
-        <div class="onoffswitch">
-					<input type="checkbox" name="onoffswitch" class="onoffswitch-checkbox" id="led-switch" @click="setled(4)">
-					<label class="onoffswitch-label" for="led-switch">
-						<span class="onoffswitch-inner"></span>
-						<span class="onoffswitch-switch"></span>
-					</label>
-				</div>
-        <button @click="sendJSON({ text: 'Hello server!' })"  :disabled="!isConnected">Send Message</button>
-        <button @click="gpio(4, 'off')"                     :disabled="!isConnected">Turn Pin 4 ON</button>
-        <button @click="gpio(1, 'on')"                    :disabled="!isConnected">Toggle GPIO</button>
-      </div>
+      
+      <div class="columns">
 
-      <h3>Control Panel</h3>
+        <div class="column is-one-quarter">
+          <!-- LED switch -->
+          <h4>LED 4</h4>
+          <div class="onoffswitch">
+            <input type="checkbox" name="onoffswitch" class="onoffswitch-checkbox" id="led-switch" @click="setled(4)">
+            <label class="onoffswitch-label" for="led-switch">
+              <span class="onoffswitch-inner"></span>
+              <span class="onoffswitch-switch"></span>
+            </label>
+          </div>
+          <br>
+          <button @click="sendJSON({ text: 'Hello server!' })"  :disabled="!isConnected">Send Message</button>
+          <button @click="gpio(4, 'off')"                     :disabled="!isConnected">Turn Pin 4 ON</button>
+          <button @click="gpio(1, 'on')"                    :disabled="!isConnected">Toggle GPIO</button>
+        </div>
 
-      <!-- Control Buttons -->
-      <div>
-        <button @click="connect" :disabled="isConnected">Connect</button>
-        <button @click="disconnect" :disabled="!isConnected">Disconnect</button>
-      </div>
+        <!-- Control Buttons -->
+        <div class="column is-one-quarter">
+          <h4>Socket Control</h4>
+          <button @click="connect" :disabled="isConnected">Connect</button>
+          <button @click="disconnect" :disabled="!isConnected">Disconnect</button>
+        </div>
 
-      <!-- Sent Messages -->
-      <div>
-        <h4>Sent Messages</h4>
-        <ul>
-          <li v-for="(msg,i) in sentMessages" :key="'s'+i">
-            {{ msg }}
-          </li>
-        </ul>
-      </div>
+        <!-- Sent Messages -->
+        <div class="column is-one-quarter">
+          <h4>Sent Messages</h4>
+          <ul>
+            <li v-for="(msg,i) in sentMessages" :key="'s'+i">
+              {{ msg }}
+            </li>
+          </ul>
+        </div>
 
-      <!-- Received Messages -->
-      <div>
-        <h4>Received Messages</h4>
-        <ul>
-          <li v-for="(msg,i) in receivedMessages" :key="'r'+i">
-            {{ msg }}
-          </li>
-        </ul>
+        <!-- Received Messages -->
+        <div class="column is-one-quarter">
+          <h4>Received Messages</h4>
+          <ul>
+            <li v-for="(msg,i) in receivedMessages" :key="'r'+i">
+              {{ msg }}
+            </li>
+          </ul>
+        </div>
+
       </div>
 
     </section>
@@ -191,6 +197,25 @@ onUnmounted(() => {
 </script>
 
 <style>
+
+.columns {
+    display: flex;
+    flex-wrap: wrap;
+    margin-left: -1rem;
+    margin-right: -1rem;
+}
+
+.column {
+    flex: 1;
+    min-height: 0px;
+    padding: 1rem;
+    width: 100%;
+}
+
+.column.is-one-quarter {
+    flex: none;
+    width: 25%;
+}
 
 .alert {
   margin-bottom: 25px;

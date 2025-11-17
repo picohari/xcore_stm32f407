@@ -27,9 +27,11 @@
 #include "log.h"
 
 /* USER CODE BEGIN 0 */
-xQueueHandle   rx_char_queue;     /* queues the received character from ISR */
-//osMessageQueueId_t rx_char_queue;
-uint8_t rx_byte;
+
+xQueueHandle   xRxQueue;         /* queues the received character from ISR */
+//osMessageQueueId_t xRxQueue;
+
+uint8_t uRxByte;
 
 /* USER CODE END 0 */
 
@@ -65,14 +67,14 @@ void MX_USART3_Init(void)
   //__HAL_UART_ENABLE_IT(&huart3, UART_IT_RXNE);    // enable interrupt
   HAL_NVIC_SetPriority(USART3_IRQn, configLIBRARY_LOWEST_INTERRUPT_PRIORITY, 1);
   HAL_NVIC_EnableIRQ(USART3_IRQn);
-  HAL_UART_Receive_IT(&huart3, &rx_byte, 1);      // receive 1 byte
+  HAL_UART_Receive_IT(&huart3, &uRxByte, 1);      // receive 1 byte
 
   /* Set stdout buffer to 0 for immediate output of printf via _write() */
   setbuf(stdout, NULL);
 
   /* Initalize char receive queue */
-  //rx_char_queue = osMessageQueueNew(QUEUE_LENGTH, QUEUE_ITEM_SIZE, NULL);
-  rx_char_queue = xQueueCreate(QUEUE_ITEM_SIZE, 1);
+  //xRxQueue = osMessageQueueNew(QUEUE_LENGTH, QUEUE_ITEM_SIZE, NULL);
+  xRxQueue = xQueueCreate(QUEUE_LENGTH, QUEUE_ITEM_SIZE);
 
   /* USER CODE END USART3_Init 2 */
 
@@ -151,18 +153,18 @@ void HAL_UART_RxCpltCallback(UART_HandleTypeDef *huart)
     //if ((flag == SET) /* && (it_source != RESET) */ ) {
       
       // RX: Read data from data register
-      char const c = (char)(huart3.Instance->DR & (uint8_t)0x00FF);
+      //char const c = (char)(huart3.Instance->DR & (uint8_t)0x00FF);
 
       static portBASE_TYPE xHigherPriorityTaskWoken = pdFALSE;
 
       /* Put the character in queue*/
-      xQueueSendToBackFromISR(rx_char_queue, &c, &xHigherPriorityTaskWoken);
+      xQueueSendToBackFromISR(xRxQueue, &uRxByte, &xHigherPriorityTaskWoken);
 
       portEND_SWITCHING_ISR(xHigherPriorityTaskWoken);
       
       // Put the character into CMSIS-RTOS2 message queue
       // NOTE: CMSIS-RTOS2 does *not* have FromISR variants — it is ISR-safe internally
-      //osStatus_t status = osMessageQueuePut(rx_char_queue, &rx_byte, 0, 0);
+      //osStatus_t status = osMessageQueuePut(xRxQueue, &uRxByte, 0, 0);
       
       // Optional: you can request a context switch manually if needed
       // but CMSIS-RTOS2 handles it automatically on return from ISR
@@ -171,7 +173,7 @@ void HAL_UART_RxCpltCallback(UART_HandleTypeDef *huart)
       
       //LOG_DEBUG("RX: %c, %u %u", c, flag, it_source);
       
-      HAL_UART_Receive_IT(&huart3, &rx_byte, 1);  // restart reception
+      HAL_UART_Receive_IT(&huart3, &uRxByte, 1);  // restart reception
         
 
     //} else {

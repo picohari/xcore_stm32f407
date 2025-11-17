@@ -93,6 +93,8 @@
 
 #define configINCLUDE_TRACE_RELATED_CLI_COMMANDS 		0
 #define configINCLUDE_QUERY_HEAP_COMMAND 				1
+#define configGENERATE_RUN_TIME_STATS 					0
+
 
 #ifndef  configINCLUDE_TRACE_RELATED_CLI_COMMANDS
 	#define configINCLUDE_TRACE_RELATED_CLI_COMMANDS 	0
@@ -102,7 +104,9 @@
 	#define configINCLUDE_QUERY_HEAP_COMMAND 			0
 #endif
 
-
+#ifndef configGENERATE_RUN_TIME_STATS
+	#define configGENERATE_RUN_TIME_STATS 				0
+#endif
 
 
 
@@ -154,9 +158,19 @@ static BaseType_t prvParameterEchoCommand( char *pcWriteBuffer, size_t xWriteBuf
 static BaseType_t prvFatFsLSCommand( char *pcWriteBuffer, size_t xWriteBufferLen, const char *pcCommandString );
 
 /*
- * Implements ther version command.
+ * Implements the version command.
  */
 static BaseType_t prvVersionCommand( char *pcWriteBuffer, size_t xWriteBufferLen, const char *pcCommandString );
+
+/*
+ * Implements highwatermark output of a task
+ */
+static BaseType_t prvHighWatermarkCommand( char *pcWriteBuffer, size_t xWriteBufferLen, const char *pcCommandString );
+
+/*
+ * Hard reset controller
+ */
+static BaseType_t prvResetCommand( char *pcWriteBuffer, size_t xWriteBufferLen, const char *pcCommandString );
 
 
 
@@ -248,7 +262,23 @@ static const CLI_Command_Definition_t xQueryVersion =
 	0 /* The user can enter any number of commands. */
 };
 
+/* Structure that defines the "watermark" command line command. */
+static const CLI_Command_Definition_t xHighWatermark =
+{
+	"watermark",
+	"\r\nwatermark <taskname>:\r\n Show the stack high-water mark of the task.\r\n",
+	prvHighWatermarkCommand, /* The function to run. */
+	1 /* The user can enter any number of commands. */
+};
 
+/* Structure that defines the "reset" command line command. */
+static const CLI_Command_Definition_t xHardReset =
+{
+	"reset",
+	"\r\nreset:\r\n Perform hard reset of controller.\r\n",
+	prvResetCommand, /* The function to run. */
+	0 /* The user can enter any number of commands. */
+};
 
 
 /*-----------------------------------------------------------*/
@@ -258,20 +288,23 @@ void vRegisterSampleCLICommands( void )
 	/* Register all the command line commands defined immediately above. */
 	FreeRTOS_CLIRegisterCommand( &xTaskStats );	
 	FreeRTOS_CLIRegisterCommand( &xQueryVersion );	
-	FreeRTOS_CLIRegisterCommand( &xThreeParameterEcho );
-	FreeRTOS_CLIRegisterCommand( &xParameterEcho );
+	FreeRTOS_CLIRegisterCommand( &xHighWatermark );
 
+	#if( configINCLUDE_QUERY_HEAP_COMMAND == 1 )
+	{
+		FreeRTOS_CLIRegisterCommand( &xQueryHeap );
+	}
+	#endif
+
+	FreeRTOS_CLIRegisterCommand( &xHardReset );
+
+	FreeRTOS_CLIRegisterCommand( &xParameterEcho );
+	FreeRTOS_CLIRegisterCommand( &xThreeParameterEcho );
 	FreeRTOS_CLIRegisterCommand( &xFatFsLS );
 
 	#if( configGENERATE_RUN_TIME_STATS == 1 )
 	{
 		FreeRTOS_CLIRegisterCommand( &xRunTimeStats );
-	}
-	#endif
-	
-	#if( configINCLUDE_QUERY_HEAP_COMMAND == 1 )
-	{
-		FreeRTOS_CLIRegisterCommand( &xQueryHeap );
 	}
 	#endif
 
@@ -313,6 +346,20 @@ static BaseType_t prvFatFsLSCommand( char *pcWriteBuffer, size_t xWriteBufferLen
 	( void ) pcCommandString;
 	( void ) xWriteBufferLen;
 	configASSERT( pcWriteBuffer );
+
+	return pdFALSE;
+}
+
+
+/*-----------------------------------------------------------*/
+
+static BaseType_t prvResetCommand( char *pcWriteBuffer, size_t xWriteBufferLen, const char *pcCommandString )
+{
+	( void ) pcCommandString;
+	( void ) xWriteBufferLen;
+	configASSERT( pcWriteBuffer );
+
+	HAL_NVIC_SystemReset(); /* Hard reset controller, will never return from this */
 
 	return pdFALSE;
 }
@@ -616,3 +663,75 @@ static UBaseType_t uxParameterNumber = 0;
 	}
 	
 #endif /* configGENERATE_RUN_TIME_STATS */
+
+
+
+static BaseType_t prvHighWatermarkCommand( char *pcWriteBuffer, size_t xWriteBufferLen, const char *pcCommandString )
+{
+	const char *pcTaskName;
+	BaseType_t xTaskNameLength;
+	static BaseType_t xState = 0;
+	TaskHandle_t xHandle;
+	UBaseType_t watermark;
+
+	/* Sanity checks. */
+	configASSERT( pcWriteBuffer );
+
+	/* Clear the output buffer. */
+	memset(pcWriteBuffer, 0, xWriteBufferLen);
+
+	if (xState == 0)
+	{
+		/* First call: retrieve the single taskname argument. */
+		pcTaskName = FreeRTOS_CLIGetParameter
+						(
+							pcCommandString,
+							1,                    /* Only one parameter */
+							&xTaskNameLength
+						);
+
+		if (pcTaskName == NULL)
+		{
+		snprintf(pcWriteBuffer, xWriteBufferLen,
+		"Error: task name required.\r\nUsage: watermark <taskname>\r\n");
+		return pdFALSE;  /* No more output */
+		}
+
+		/* Copy parameter into temp buffer because FreeRTOS CLI does not null-terminate. */
+		char nameBuf[configMAX_TASK_NAME_LEN + 1];
+		memset(nameBuf, 0, sizeof(nameBuf));
+		strncpy(nameBuf, pcTaskName,
+		(xTaskNameLength < configMAX_TASK_NAME_LEN) ? (size_t)xTaskNameLength : (size_t)configMAX_TASK_NAME_LEN);
+
+		/* Look up the task by name. */
+		xHandle = xTaskGetHandle(nameBuf);
+		if (xHandle == NULL)
+		{
+			snprintf(pcWriteBuffer, xWriteBufferLen,
+			"Error: no task named '%s'\r\n", nameBuf);
+			return pdFALSE;
+		}
+
+		/* Fetch the high-water mark. */
+		watermark = uxTaskGetStackHighWaterMark(xHandle);
+
+		/* Format output (within CLI buffer limits). */
+		snprintf(pcWriteBuffer, xWriteBufferLen, 
+					"Task: %s\r\n"
+					"Stack minimum free: %lu words (%lu bytes)\r\n",
+					nameBuf,
+					(unsigned long)watermark,
+					(unsigned long)(watermark * sizeof(StackType_t))
+				);
+
+		xState = 1;   /* Ready to finish on next call */
+		return pdTRUE;
+	}
+	else
+	{
+		/* Second call: finish sequence. */
+		xState = 0;      /* Reset for next command */
+		pcWriteBuffer[0] = '\0';
+		return pdFALSE;  /* No more output */
+	}
+}

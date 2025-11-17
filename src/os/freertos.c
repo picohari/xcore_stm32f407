@@ -151,7 +151,9 @@ void Tasks_Setup(void) {
   */
 void TASKS_start(void *argument)
 {
-  (void) argument; /* Unused */
+  (void) argument;  /* Unused */
+
+  osDelay(500);     /* Wait a little bit to bring up PHY hardware */
 
   /* Start LWIP */
   LWIP_start();
