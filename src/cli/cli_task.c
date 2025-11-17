@@ -88,8 +88,8 @@ void CLI_thread(void *argument)
     /* We have a character to process */
     //LOG_DEBUG("got:'%c'", rx_char);
 
-    /* Check for simple line control characters (LF || DEL)*/
-    if(((rx_char == 0x10) || (rx_char == 0x7f)) && index) {
+    /* Check for simple line control characters (BS || DEL)*/
+    if(((rx_char == 0x08) || (rx_char == 0x7f)) && index) {
 
       /* User pressed backspace */
       cli_writef("\010 \010");    /* Obliterate character */
