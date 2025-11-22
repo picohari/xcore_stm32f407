@@ -23,7 +23,9 @@
 //*****************************************************************************
 
 #include <stdio.h>
+#include <stdint.h>
 #include <string.h>
+#include "config.h"
 
 #include "cgi_functions.h"
 

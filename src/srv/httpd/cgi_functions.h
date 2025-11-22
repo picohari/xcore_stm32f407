@@ -26,6 +26,9 @@
 #define __CGIFUNCS_H__
 
 #include <stdio.h>
+#include <stdint.h>
+#include "config.h"
+
 
 //*****************************************************************************
 //

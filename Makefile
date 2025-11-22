@@ -371,7 +371,7 @@ endif
 
 
 # Memory usage analysis target (add this after your main build target)
-%.memory-usage:
+%.memory-usage: %.elf $(LDSCRIPT)
 	@echo "========================================================="
 	@echo "Memory Usage Analysis (Free RAM for heap and stack alloc)"
 	@echo "========================================================="

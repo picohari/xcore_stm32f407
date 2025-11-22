@@ -23,6 +23,11 @@ CSRC += ./src/hw/usart/usart.c \
 CSRC += ./src/cli/cli_task.c \
 		./src/cli/cli_commands.c \
 
+# HTTPD Server
+CSRC += ./src/srv/httpd/httpd_server.c \
+		./src/srv/httpd/cgi_functions.c \
+		# ./src/srv/httpd/fsdata_custom.c \  # Already included in fs.c through HTTPD_FSDATA_FILE
+
 # Main Application
 CSRC += ./src/main.c \
 
@@ -40,4 +45,5 @@ INCDIR += ./config \
 		  ./src/hal \
 		  ./src/os \
 		  ./src/cli \
+		  ./src/srv/httpd \
 

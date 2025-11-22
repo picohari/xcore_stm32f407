@@ -20,6 +20,11 @@
 /* Includes ------------------------------------------------------------------*/
 #include "config.h"
 #include "stm32f4xx_it.h"
+
+#include "log.h"
+#include "FreeRTOS.h"
+#include "task.h"
+
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
 /* USER CODE END Includes */
@@ -86,58 +91,96 @@ void NMI_Handler(void)
   */
 void HardFault_Handler(void)
 {
-  /* USER CODE BEGIN HardFault_IRQn 0 */
-  #if 0
+  /* Get stack pointer */
   __asm volatile
   (
-      " tst lr, #4                                                \n"
-      " ite eq                                                    \n"
-      " mrseq r0, msp                                             \n"
-      " mrsne r0, psp                                             \n"
-      " b HardFault_Handler_C                                     \n"
+    "tst lr, #4                                     \n"
+    "ite eq                                         \n"
+    "mrseq r0, msp                                  \n"
+    "mrsne r0, psp                                  \n"
+    "b hardfault_handler_c                          \n"
   );
-  #endif
-
-  /* USER CODE END HardFault_IRQn 0 */
-  while(1)
-  {
-    /* USER CODE BEGIN W1_HardFault_IRQn 0 */
-    /* USER CODE END W1_HardFault_IRQn 0 */
-  }
 }
 
-#if 0
-void HardFault_Handler_C(uint32_t *hardfault_args)
+void hardfault_handler_c(uint32_t *hardfault_args)
 {
-    volatile uint32_t stacked_r0;
-    volatile uint32_t stacked_r1;
-    volatile uint32_t stacked_r2;
-    volatile uint32_t stacked_r3;
-    volatile uint32_t stacked_r12;
-    volatile uint32_t stacked_lr;
-    volatile uint32_t stacked_pc;
-    volatile uint32_t stacked_psr;
-    volatile uint32_t cfsr;
-    volatile uint32_t bus_fault_address;
-    volatile uint32_t memmanage_fault_address;
+  volatile uint32_t stacked_r0;
+  volatile uint32_t stacked_r1;
+  volatile uint32_t stacked_r2;
+  volatile uint32_t stacked_r3;
+  volatile uint32_t stacked_r12;
+  volatile uint32_t stacked_lr;
+  volatile uint32_t stacked_pc;
+  volatile uint32_t stacked_psr;
+  volatile uint32_t cfsr;
+  volatile uint32_t hfsr;
+  volatile uint32_t dfsr;
+  volatile uint32_t afsr;
+  volatile uint32_t bfar;
+  volatile uint32_t mmar;
 
-    stacked_r0 = ((uint32_t)hardfault_args[0]);
-    stacked_r1 = ((uint32_t)hardfault_args[1]);
-    stacked_r2 = ((uint32_t)hardfault_args[2]);
-    stacked_r3 = ((uint32_t)hardfault_args[3]);
-    stacked_r12 = ((uint32_t)hardfault_args[4]);
-    stacked_lr = ((uint32_t)hardfault_args[5]);
-    stacked_pc = ((uint32_t)hardfault_args[6]);
-    stacked_psr = ((uint32_t)hardfault_args[7]);
+  stacked_r0 = ((uint32_t)hardfault_args[0]);
+  stacked_r1 = ((uint32_t)hardfault_args[1]);
+  stacked_r2 = ((uint32_t)hardfault_args[2]);
+  stacked_r3 = ((uint32_t)hardfault_args[3]);
+  stacked_r12 = ((uint32_t)hardfault_args[4]);
+  stacked_lr = ((uint32_t)hardfault_args[5]);
+  stacked_pc = ((uint32_t)hardfault_args[6]);
+  stacked_psr = ((uint32_t)hardfault_args[7]);
 
-    cfsr                    = (*((volatile uint32_t *)(0xE000ED28)));
-    bus_fault_address       = (*((volatile uint32_t *)(0xE000ED38)));
-    memmanage_fault_address = (*((volatile uint32_t *)(0xE000ED34)));
+  /* Configurable Fault Status Register */
+  cfsr = (*((volatile uint32_t *)(0xE000ED28)));
+  
+  /* Hard Fault Status Register */
+  hfsr = (*((volatile uint32_t *)(0xE000ED2C)));
+  
+  /* Debug Fault Status Register */
+  dfsr = (*((volatile uint32_t *)(0xE000ED30)));
+  
+  /* Auxiliary Fault Status Register */
+  afsr = (*((volatile uint32_t *)(0xE000ED3C)));
+  
+  /* Bus Fault Address Register */
+  bfar = (*((volatile uint32_t *)(0xE000ED38)));
+  
+  /* MemManage Fault Address Register */
+  mmar = (*((volatile uint32_t *)(0xE000ED34)));
 
-    // Set breakpoint here and inspect variables
-    while(1);
+  LOG_DEBUG("=== HARD FAULT ===");
+  LOG_DEBUG("PC:   0x%08lx", stacked_pc);
+  LOG_DEBUG("LR:   0x%08lx", stacked_lr);
+  LOG_DEBUG("PSR:  0x%08lx", stacked_psr);
+  LOG_DEBUG("R0:   0x%08lx", stacked_r0);
+  LOG_DEBUG("R1:   0x%08lx", stacked_r1);
+  LOG_DEBUG("R2:   0x%08lx", stacked_r2);
+  LOG_DEBUG("R3:   0x%08lx", stacked_r3);
+  LOG_DEBUG("R12:  0x%08lx", stacked_r12);
+  LOG_DEBUG("CFSR: 0x%08lx", cfsr);
+  LOG_DEBUG("HFSR: 0x%08lx", hfsr);
+  LOG_DEBUG("DFSR: 0x%08lx", dfsr);
+  LOG_DEBUG("AFSR: 0x%08lx", afsr);
+  LOG_DEBUG("BFAR: 0x%08lx", bfar);
+  LOG_DEBUG("MMAR: 0x%08lx", mmar);
+  
+  /* Check for common faults */
+  if(cfsr & 0x0080) LOG_DEBUG("Fault: Unaligned access");
+  if(cfsr & 0x0100) LOG_DEBUG("Fault: Divide by zero");
+  if(cfsr & 0x8000) LOG_DEBUG("Fault: Bus fault on vector table read");
+  if(cfsr & 0x0001) LOG_DEBUG("Fault: Instruction access violation");
+  if(cfsr & 0x0002) LOG_DEBUG("Fault: Data access violation");
+  
+  while(1);
 }
-#endif
+
+/* Stack overflow hook */
+void vApplicationStackOverflowHook(TaskHandle_t xTask, char *pcTaskName)
+{
+  (void) xTask;
+
+  LOG_DEBUG("STACK OVERFLOW in task: %s", pcTaskName);
+  /* Halt for debugging */
+  while(1);
+}
 
 /**
   * @brief This function handles Memory management fault.
@@ -224,6 +267,10 @@ void TIM1_UP_TIM10_IRQHandler(void)
 void ETH_IRQHandler(void)
 {
   /* USER CODE BEGIN ETH_IRQn 0 */
+
+  // Check flag to verify this is being called
+  //static volatile uint32_t irq_count = 0;
+  //irq_count++;
 
   /* USER CODE END ETH_IRQn 0 */
   HAL_ETH_IRQHandler(&heth);

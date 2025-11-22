@@ -68,7 +68,7 @@
 
 #include "FreeRTOS.h"         // portTICK_RATE_MS
 #include "stm32f4xx_hal.h"
-#include "cmsis_os.h"
+#include "cmsis_os2.h"
 #include "log.h"
 
 /* SSI functions */
@@ -127,10 +127,12 @@ void websocket_open_cb(struct altcp_pcb *pcb, const char *uri);
 
 
 /**
-  * @brief  Http webserver Init
+  * @brief Starts the http webserver (as a simple one-shot task)
   */
-void http_server_init(void)
+void HTTP_thread(void *argument)
 {
+  (void) argument;
+
   /* Httpd Init */
   httpd_init();
   
@@ -144,6 +146,13 @@ void http_server_init(void)
   /* Configure WEBSOCKET handlers */
   //httpd_websocket_register_callbacks((tWsOpenHandler) websocket_open_cb, (tWsHandler) websocket_cb);
   httpd_websocket_register_callbacks(websocket_open_cb, websocket_cb);
+
+  /* Infinite loop (keep task active)*/
+  for(;;) { osDelay(1); }
+
+
+  /* Terminate self */
+  //osThreadExit();   // or vTaskDelete(NULL);
 }
 
 
@@ -242,7 +251,7 @@ u16_t SSIHandler(int iIndex, char *pcInsert, int iInsertLen)
           break;
 
       case SSI_INDEX_UPTIME:
-          snprintf(pcInsert, iInsertLen, "%ld", xTaskGetTickCount() * portTICK_PERIOD_MS / 1000);
+          snprintf(pcInsert, iInsertLen, "%ld", osKernelGetTickCount() * portTICK_PERIOD_MS / 1000);
           break;
 
       case SSI_FREE_HEAP:
@@ -275,7 +284,7 @@ void websocket_task(void *pvParameter)
       break;
     }
 
-    int uptime = xTaskGetTickCount() * portTICK_RATE_MS / 1000;
+    int uptime = osKernelGetTickCount() * portTICK_RATE_MS / 1000;
     int heap = (int) xPortGetFreeHeapSize();
     float temp = 18.75;
 
@@ -288,10 +297,10 @@ void websocket_task(void *pvParameter)
     if (len < sizeof (response))
       httpd_websocket_write(pcb, (unsigned char *) response, len, WS_TEXT_MODE);
 
-    vTaskDelay(2000 / portTICK_RATE_MS);
+    osDelay(2000 / portTICK_RATE_MS);
   }
 
-  vTaskDelete(NULL);
+  osThreadExit(); /* If no websocket available, quit task */
 }
 
 /**
@@ -302,8 +311,18 @@ void websocket_open_cb(struct altcp_pcb *pcb, const char *uri)
 {
   LWIP_DEBUGF(HTTPD_DEBUG, ("WS URI: %s\n", uri));
   if (!strcmp(uri, "/stream")) {
+
     LWIP_DEBUGF(HTTPD_DEBUG, ("[ws_opencb] request for streaming\n"));
-    xTaskCreate(&websocket_task, "websocket_task", 512, (void *) pcb, 2, NULL);
+
+    /* xTaskCreate(&websocket_task, "websocket_task", 512, (void *) pcb, 2, NULL); */
+    const osThreadAttr_t websocket_task_attr = {
+      .name       = "websocket",
+      .stack_size = 512 * 4,            // CMSIS uses bytes, FreeRTOS uses words!
+      .priority   = osPriorityNormal
+    };
+  
+    osThreadId_t websocket_task_id = osThreadNew(websocket_task, (void *)pcb, &websocket_task_attr);
+    (void) websocket_task_id; // Keep gcc quiet
   }
 }
 

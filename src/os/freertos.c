@@ -25,8 +25,9 @@
 
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
-#include "lwip.h"
-#include "cli_task.h"
+#include "lwip.h"             /* Starts LwIP  */
+#include "cli_task.h"         /* Starts CLI   */
+#include "httpd_server.h"     /* Starts httpd */
 
 /* USER CODE END Includes */
 
@@ -51,7 +52,7 @@
 /* Definitions for startupTask */
 osThreadId_t startupTask_id;
 const osThreadAttr_t startupTask_attr = {
-  .name = "startup_task",
+  .name = "startup",
   .stack_size = configMINIMAL_STACK_SIZE * 10,
   .priority = (osPriority_t) osPriorityNormal,
 };
@@ -59,16 +60,24 @@ const osThreadAttr_t startupTask_attr = {
 /* Definitions for monitorTask */
 osThreadId_t monitorTask_id;
 const osThreadAttr_t monitorTask_attr = {
-  .name = "monitor_task",
-  .stack_size = configMINIMAL_STACK_SIZE * 8,
+  .name = "monitor",
+  .stack_size = configMINIMAL_STACK_SIZE * 2,
   .priority = (osPriority_t) osPriorityNormal,
 };
 
 /* Definitions for cliTask */
 osThreadId_t cliTask_id;
 const osThreadAttr_t cliTask_attr = {
-  .name = "cli_thread",
+  .name = "cli",
   .stack_size = configMINIMAL_STACK_SIZE * 8,
+  .priority = (osPriority_t) osPriorityNormal,
+};
+
+/* Definitions for httpTask */
+osThreadId_t httpTask_id;
+const osThreadAttr_t httpTask_attr = {
+  .name = "httpd",
+  .stack_size = configMINIMAL_STACK_SIZE * 16,
   .priority = (osPriority_t) osPriorityNormal,
 };
 
@@ -155,10 +164,11 @@ void TASKS_start(void *argument)
 
   osDelay(500);     /* Wait a little bit to bring up PHY hardware */
 
-  /* Start LWIP */
+  /* Start LWIP subsystem */
   LWIP_start();
 
-
+  /* Start HTTP service */
+  httpTask_id      = osThreadNew(HTTP_thread,   NULL,   &httpTask_attr);
 
   /* Terminate self */
   osThreadExit();   // or vTaskDelete(NULL);

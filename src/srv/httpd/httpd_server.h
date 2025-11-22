@@ -58,7 +58,7 @@
 /* Exported constants --------------------------------------------------------*/   
 /* Exported macro ------------------------------------------------------------*/
 /* Exported functions ------------------------------------------------------- */
-void http_server_init(void);
+void HTTP_thread(void *argument);
 
 
 /* JSON parsing functions */

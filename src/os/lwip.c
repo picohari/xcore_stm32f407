@@ -24,6 +24,7 @@
 #include "lwip/init.h"
 #include "lwip/netif.h"
 #include "ethernetif.h"
+#include "lwip/tcpip.h"
 #include <string.h>
 
 #include "log.h"
@@ -53,7 +54,7 @@ uint8_t NETMASK_ADDRESS[4];
 uint8_t GATEWAY_ADDRESS[4];
 
 /* USER CODE BEGIN OS_THREAD_ATTR_CMSIS_RTOS_V2 */
-#define INTERFACE_THREAD_STACK_SIZE ( 1024 * 4 )
+#define INTERFACE_THREAD_STACK_SIZE ( 1024 )
 osThreadId_t lwipThread_id;
 osThreadAttr_t lwipThread_attr;
 /* USER CODE END OS_THREAD_ATTR_CMSIS_RTOS_V2 */
@@ -104,9 +105,10 @@ void LWIP_start(void)
 
   /* Create the Ethernet link handler thread */
   memset(&lwipThread_attr, 0x0, sizeof(osThreadAttr_t));
-  lwipThread_attr.name = "link_status";
+  lwipThread_attr.name = "link";
   lwipThread_attr.stack_size = INTERFACE_THREAD_STACK_SIZE;
   lwipThread_attr.priority = osPriorityBelowNormal;
+  
   lwipThread_id = osThreadNew(ethernet_link_thread, &gnetif, &lwipThread_attr);
 
   /* LOG_DEBUG("LWIP stack min free: %lu words", (unsigned long)uxTaskGetStackHighWaterMark(lwipThread_id)); */

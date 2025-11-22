@@ -22,7 +22,10 @@
 #ifndef __LWIPOPTS__H__
 #define __LWIPOPTS__H__
 
+#ifdef __arm__
 #include "config.h"
+#include "log.h"
+#endif
 
 /*-----------------------------------------------------------------------------*/
 /* Current version of LwIP supported by CubeMx: 2.1.2 -*/
@@ -49,7 +52,16 @@
 /* LwIP Stack Parameters (modified compared to initialization value in opt.h) -*/
 #define LWIP_NETIF_HOSTNAME             1
 
+/* Ensure pbufs are 4-byte aligned for STM32 ETH DMA */
+#define PBUF_POOL_BUFSIZE               LWIP_MEM_ALIGN_SIZE(TCP_MSS + 40 + PBUF_LINK_ENCAPSULATION_HLEN + PBUF_LINK_HLEN)
+#define ETH_PAD_SIZE                    0  /* DO NOT pad Ethernet frames */
+#define PBUF_LINK_HLEN                  16 /* Make it 16 instead of 14 to force alignment */
+
 /* Parameters set in STM32CubeMX LwIP Configuration GUI -*/
+/* MEM_SIZE: the size of the heap memory. If the application will send
+a lot of data that needs to be copied, this should be set high. */
+#define MEM_SIZE                        (10*1024)
+
 /*----- Value in opt.h for MEM_ALIGNMENT: 1 -----*/
 #define MEM_ALIGNMENT                   4
 /*----- Value in opt.h for LWIP_ETHERNET: LWIP_ARP || PPPOE_SUPPORT -*/
@@ -67,7 +79,7 @@
 /*----- Value in opt.h for LWIP_NETIF_LINK_CALLBACK: 0 -----*/
 #define LWIP_NETIF_LINK_CALLBACK        1
 /*----- Value in opt.h for TCPIP_THREAD_STACKSIZE: 0 -----*/
-#define TCPIP_THREAD_STACKSIZE          1024
+#define TCPIP_THREAD_STACKSIZE          2048
 /*----- Value in opt.h for TCPIP_THREAD_PRIO: 1 -----*/
 #define TCPIP_THREAD_PRIO               24
 /*----- Value in opt.h for TCPIP_MBOX_SIZE: 0 -----*/
@@ -101,19 +113,23 @@
 #define LWIP_HTTPD_SSI                  1
 /** Set this to 1 to include "fsdata_custom.c" instead of "fsdata.c" for the
  * file system (to prevent changing the file included in CVS) */
-#define HTTPD_USE_CUSTOM_FSDATA         0
+#define HTTPD_USE_CUSTOM_FSDATA         1
 #define LWIP_HTTPD_CUSTOM_FILES         1
 /** Settings for http to support own fs */
 #define LWIP_HTTPD_DYNAMIC_HEADERS      1
 #define LWIP_HTTPD_DYNAMIC_FILE_READ    1
 #define LWIP_HTTPD_FS_ASYNC_READ        1
 #define LWIP_HTTPD_FILE_EXTENSION       1
+
 /** Server identification string  */
+#ifdef __arm__
 #define HTTPD_SERVER_AGENT "lwIP/" LWIP_VERSION_STRING " STM32F4 - FreeRTOS"
+#endif
 
 /** TCP options */
 #define LWIP_TCP                        1
 #define TCP_TTL                         255
+#define TCPIP_THREAD_NAME               "tcp-ip"
 /** UDP options */
 #define LWIP_UDP                        1
 #define UDP_TTL                         255
@@ -153,7 +169,8 @@
 
 /* USER CODE BEGIN 1 */
 
-#include "log.h"
+/* Logging functions (only on real hardware) */
+
 #ifdef LWIP_PLATFORM_DIAG
 #undef LWIP_PLATFORM_DIAG
 #endif /* LWIP_PLATFORM_DIAG */
@@ -163,7 +180,6 @@
 #define LWIP_DBG_TYPES_ON               (LWIP_DBG_ON | LWIP_DBG_TRACE | LWIP_DBG_STATE | LWIP_DBG_FRESH | LWIP_DBG_HALT)
 #define LWIP_DBG_MIN_LEVEL              LWIP_DBG_LEVEL_ALL
 
-#ifdef LWIP_DEBUG
 #define ETHARP_DEBUG                    LWIP_DBG_OFF
 #define NETIF_DEBUG                     LWIP_DBG_OFF
 #define PBUF_DEBUG                      LWIP_DBG_OFF
@@ -205,7 +221,7 @@
 #define SNTP_SERVER_DNS                 1
 
 #define HTTPLOG_DEBUG                   LWIP_DBG_OFF
-#endif
+
 
 /* USER CODE END 1 */
 
