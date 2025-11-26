@@ -337,11 +337,13 @@ void websocket_cb(struct altcp_pcb *pcb, uint8_t *data, u16_t data_len, uint8_t 
 
   (void) mode;
   
+  #if 1
   JsonParser parser;
-
 
   if (json_parse((const char *)data, &parser) == 0) {
   
+
+
     if (json_get(&parser, "cmd")) {
 
       /* Parse command*/
@@ -353,30 +355,26 @@ void websocket_cb(struct altcp_pcb *pcb, uint8_t *data, u16_t data_len, uint8_t 
       }
 
     } else if (json_get(&parser, "values")) {
-
       char values[10][MAX_VAL_LEN];
       int count = json_get_array(&parser, "values", values);
       printf("values: [");
       for (int i = 0; i < count; i++) {
-          printf("%s%s", values[i], i < count - 1 ? ", " : "");
+        printf("%s%s", values[i], i < count - 1 ? ", " : "");
       }
       printf("]\n");
-
     }
   
   }
+  #endif
 
   /* Data example {"uptime":"294","heap":"39496","temperature":"+18.75"} */
   static uint8_t echo_data[64] = {0}; // 64 bytes MAX!!
   memset(echo_data, 0, sizeof(echo_data)); // zero
   memcpy(echo_data, data, data_len);
 
-
-
-
   LWIP_DEBUGF(HTTPD_DEBUG, ("[ws_cb]: Send back %d bytes:\n\r%s\n", (int) data_len, (char*) echo_data));
 
-  httpd_websocket_write(pcb, echo_data, data_len, WS_BIN_MODE);    //TODO: CHeck Format!
+  httpd_websocket_write(pcb, echo_data, data_len, WS_TEXT_MODE);    //TODO: CHeck Format!
 }
 
 

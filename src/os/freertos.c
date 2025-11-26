@@ -77,7 +77,7 @@ const osThreadAttr_t cliTask_attr = {
 osThreadId_t httpTask_id;
 const osThreadAttr_t httpTask_attr = {
   .name = "httpd",
-  .stack_size = configMINIMAL_STACK_SIZE * 16,
+  .stack_size = configMINIMAL_STACK_SIZE * 18,
   .priority = (osPriority_t) osPriorityNormal,
 };
 
@@ -204,7 +204,70 @@ void MONITOR_task(void *argument)
 
 
 /* Private application code --------------------------------------------------*/
-/* USER CODE BEGIN Application */
 
-/* USER CODE END Application */
+
+/*
+
+Some memory usage statistics:
+
+== HTTP Server enabled:
+TCP-IP Tasksize: 4096
+Stack    : 442
+TCP-IP   : 82
+Websocket: 310
+Free heap: 4288 bytes, min free 1792 bytes
+
+== without HTTP enabled:
+TCP-IP   : 976
+Free heap: 6712 bytes, min free 5320 bytes
+
+
+== Only LwIP
+TCP-IP Tasksize: 1024
+TCP-IP   : 208
+Free heap: 9784 bytes, min free 8392 bytes
+
+
+## Typical Memory Layout
+
+#define configTOTAL_HEAP_SIZE     ((size_t)15360)
+
+Total RAM (131,072 bytes)
+├─ .data (1,800 bytes) - initialized variables
+├─ .bss (68,924 bytes) - uninitialized variables  
+└─ Remaining (60,348 bytes)
+    ├─ FreeRTOS Heap (configTOTAL_HEAP_SIZE)
+    │   ├─ Task stacks (~40-50 KB typical)
+    │   ├─ Queues, semaphores
+    │   ├─ Currently free (9,784 bytes)
+    │   └─ Min free ever seen (8,392 bytes)
+    └─ Main stack (MSP) - usually small
+
+
+Total RAM (131,072 bytes)
+├─ .data (1,800 bytes)
+├─ .bss (68,924 bytes)
+├─ FreeRTOS Heap (15,360 bytes) ← Defined in FreeRTOS!
+│   ├─ Used by tasks/queues (~5-7 KB)
+│   └─ Currently free (9,784 bytes)
+└─ Unused RAM (~45 KB) ← This is sitting there doing NOTHING!
+
+
+FreeRTOS Heap  : 32 * 1024 = 32kB
+TCP-IP Tasksize: 4992
+
+== HTTP disabled ==
+Free heap: 23224 bytes, min free 21832 bytes
+tcp-ip   : 1200                                                                            
+
+== HTTP enabled ==
+Free heap: 20800 bytes, min free 19408 bytes                                                                                                                                                   
+== running ==
+Free heap: 18640 bytes, min free 18304 bytes
+tcp-ip   : 996
+websocket: 288                                                                           
+httpd    : 442 
+
+
+*/
 

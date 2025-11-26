@@ -125,6 +125,7 @@ function connect() {
   });
 
   socket.addEventListener("message", event => {
+    console.log(event.data);
     try {
       const data = JSON.parse(event.data);
       receivedMessages.value.push(JSON.stringify(data));
@@ -136,8 +137,8 @@ function connect() {
       if (data.uptime !== undefined)      uptime.value        = data.uptime;
 
     } catch (e) {
-      console.warn("Non-JSON message:", event.data);
-      receivedMessages.value.push(event.data);
+      //console.warn("Non-JSON message:", event.data);
+      //receivedMessages.value.push(event.data);
     }
   });
 
