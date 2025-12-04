@@ -28,6 +28,8 @@
 #include "lwip.h"             /* Starts LwIP  */
 #include "cli_task.h"         /* Starts CLI   */
 #include "httpd_server.h"     /* Starts httpd */
+#include "gui.h"              /* Starts GUI   */
+#include "linuxcnc_ctrl.h"    /* Starts APP   */
 
 /* USER CODE END Includes */
 
@@ -50,9 +52,9 @@
 /* USER CODE BEGIN Variables */
 
 /* Definitions for startupTask */
-osThreadId_t startupTask_id;
-const osThreadAttr_t startupTask_attr = {
-  .name = "startup",
+osThreadId_t netstartTask_id;
+const osThreadAttr_t netstartTask_attr = {
+  .name = "netstart",
   .stack_size = configMINIMAL_STACK_SIZE * 10,
   .priority = (osPriority_t) osPriorityNormal,
 };
@@ -81,11 +83,27 @@ const osThreadAttr_t httpTask_attr = {
   .priority = (osPriority_t) osPriorityNormal,
 };
 
+/* Definitions for guiTask */
+osThreadId_t guiTask_id;
+const osThreadAttr_t guiTask_attr = {
+  .name = "gui",
+  .stack_size = configMINIMAL_STACK_SIZE * 16,
+  .priority = (osPriority_t) osPriorityNormal,
+};
+
+/* Definitions for cncTask */
+osThreadId_t cncTask_id;
+const osThreadAttr_t cncTask_attr = {
+  .name = "linuxcnc",
+  .stack_size = configMINIMAL_STACK_SIZE * 4,
+  .priority = (osPriority_t) osPriorityNormal,
+};
+
 /* USER CODE END Variables */
 
 /* Private function prototypes -----------------------------------------------*/
 /* USER CODE BEGIN FunctionPrototypes */
-void TASKS_start(void *argument);
+void NETWORK_start(void *argument);
 void MONITOR_task(void *argument);
 
 /* USER CODE END FunctionPrototypes */
@@ -135,10 +153,12 @@ void Tasks_Setup(void) {
 
   /* Create the thread(s) */
   /* Creation of StartupTask */
-  startupTask_id  = osThreadNew(TASKS_start,  NULL,   &startupTask_attr);
-  cliTask_id      = osThreadNew(CLI_thread,   NULL,   &cliTask_attr);
-  //monitorTask_id  = osThreadNew(MONITOR_task, NULL,   &monitorTask_attr);  
+  netstartTask_id = osThreadNew(NETWORK_start,    NULL,   &netstartTask_attr);
+  cliTask_id      = osThreadNew(CLI_thread,       NULL,   &cliTask_attr);
+  //monitorTask_id  = osThreadNew(MONITOR_task,   NULL,   &monitorTask_attr);  
 
+  guiTask_id      = osThreadNew(GUI_thread,       NULL,   &guiTask_attr);
+  cncTask_id      = osThreadNew(LinuxCNC_thread,  NULL,   &cncTask_attr);
 
   /* USER CODE BEGIN RTOS_THREADS */
   /* add threads, ... */
@@ -158,7 +178,7 @@ void Tasks_Setup(void) {
   * @param  argument: Not used
   * @retval None
   */
-void TASKS_start(void *argument)
+void NETWORK_start(void *argument)
 {
   (void) argument;  /* Unused */
 

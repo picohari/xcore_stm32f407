@@ -37,6 +37,8 @@
 #include "gpio.h"
 #include "fsmc.h"
 
+#include "encoder.h"
+
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -72,7 +74,7 @@ void LED1_thread(void *argument);   /* Blink LED 1 */
 const osThreadAttr_t led1_attr = {
   .name = "led1",
   .priority = osPriorityNormal,
-  .stack_size = configMINIMAL_STACK_SIZE * 1
+  .stack_size = configMINIMAL_STACK_SIZE * 2
 };
 osThreadId_t led1_id;
 
@@ -119,11 +121,12 @@ int main(void)
   /* Initialize all configured peripherals */
   MX_GPIO_Init();
   MX_USART3_Init();
-  MX_TIM3_Init();
+  //MX_TIM3_Init();
   MX_TIM11_Init();
   MX_FSMC_Init();
 
   /* Start more hardware */
+  Encoder_Init();
   
   /* Configure LEDs */
   BSP_LED_Init(LED1);

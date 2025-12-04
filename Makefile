@@ -28,12 +28,14 @@ include ./drv/BSP.mk
 include ./lib/FreeRTOS.mk
 include ./lib/LwIP.mk
 include ./lib/UGFX.mk
+# include ./lib/FatFS.mk
 
 # 3. OS kernel and HAL
-include ./src/SRC.mk
+include ./src/SYS.mk
 
-
-
+# 4. Application / Program
+include ./src/PRG_SRC.mk
+include ./src/PRG_GUI.mk
 
 
 ##############################################################################

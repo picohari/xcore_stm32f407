@@ -45,6 +45,7 @@
 /* USER CODE END 0 */
 
 /* Global Variables ----------------------------------------------------------*/
+extern struct netif gnetif;
 extern ETH_HandleTypeDef heth;
 
 /* Thread handles */

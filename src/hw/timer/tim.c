@@ -24,9 +24,10 @@
 
 /* USER CODE END 0 */
 
-TIM_HandleTypeDef htim3;
-TIM_HandleTypeDef htim11;
+/* TIM_HandleTypeDef htim3; */    
+TIM_HandleTypeDef htim11;   /* LCD backlight PWM */
 
+#if 0
 /* TIM3 init function */
 void MX_TIM3_Init(void)
 {
@@ -71,6 +72,8 @@ void MX_TIM3_Init(void)
   /* USER CODE END TIM3_Init 2 */
 
 }
+#endif
+
 /* TIM11 init function */
 void MX_TIM11_Init(void)
 {
@@ -113,6 +116,7 @@ void MX_TIM11_Init(void)
 
 }
 
+#if 0
 void HAL_TIM_Encoder_MspInit(TIM_HandleTypeDef* tim_encoderHandle)
 {
 
@@ -150,6 +154,7 @@ void HAL_TIM_Encoder_MspInit(TIM_HandleTypeDef* tim_encoderHandle)
   /* USER CODE END TIM3_MspInit 1 */
   }
 }
+#endif
 
 void HAL_TIM_Base_MspInit(TIM_HandleTypeDef* tim_baseHandle)
 {
@@ -166,6 +171,7 @@ void HAL_TIM_Base_MspInit(TIM_HandleTypeDef* tim_baseHandle)
   /* USER CODE END TIM11_MspInit 1 */
   }
 }
+
 void HAL_TIM_MspPostInit(TIM_HandleTypeDef* timHandle)
 {
 
@@ -194,6 +200,7 @@ void HAL_TIM_MspPostInit(TIM_HandleTypeDef* timHandle)
 
 }
 
+#if 0
 void HAL_TIM_Encoder_MspDeInit(TIM_HandleTypeDef* tim_encoderHandle)
 {
 
@@ -218,6 +225,7 @@ void HAL_TIM_Encoder_MspDeInit(TIM_HandleTypeDef* tim_encoderHandle)
   /* USER CODE END TIM3_MspDeInit 1 */
   }
 }
+#endif
 
 void HAL_TIM_Base_MspDeInit(TIM_HandleTypeDef* tim_baseHandle)
 {
