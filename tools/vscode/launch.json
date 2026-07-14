@@ -1,0 +1,26 @@
+{ 
+   "version": "0.2.0",
+    "configurations": [
+        {
+            "name": "MultiArch-OpenOCD",
+            "type": "cppdbg",
+            "request": "launch",
+            "miDebuggerPath": "/usr/bin/gdb-multiarch",
+            "miDebuggerArgs": "--cd=${workspaceFolder} --nx",
+            "MIMode": "gdb",
+             "program": "${workspaceFolder}/build/stm32f4-firmware.elf",
+              "setupCommands": [
+                {"text": "set remotetimeout 5"},
+                {"text": "target extended-remote localhost:3333"},
+                {"text": "monitor reset halt"},
+                {"text": "file '${workspaceFolder}/build/stm32f4-firmware.elf'"},
+                {"text": "load"},
+                {"text": "monitor reset halt"},
+                {"text": "break main", "ignoreFailures": true}
+            ],
+            "launchCompleteCommand": "None",
+            "externalConsole": false,
+            "cwd": "${workspaceFolder}"
+        }
+    ]
+}
