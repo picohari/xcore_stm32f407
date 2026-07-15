@@ -3,9 +3,14 @@
 Embedded firmware ecosystem for the WaveShare XCORE407I CPU board on the EVK407I motherboard.
 The codebase combines STM32 HAL/CMSIS with FreeRTOS, LwIP networking and a µGFX-based UI stack.
 
+This repository is a cleaned and refactored version of (this STM32 Project)[https://github.com/picohari/freertos_stm32f4].
+It is intended to be a reference project without all work-in-progress overhead.
+
+By time, I will port this structure to the other two controller boards, a STM32F107 and STM32F746-DISCO (Discovery board).
+
 ## Remote LinuxCNC jog controller
 
-For my personal purpose, the project will be used to create a remote jog control unit for my LinuxCNC machine controller. In the ´src/app´ folder, you will find the LinuxCNC configuration files ´jogudp.comp´ as well as ´hal_cmd´. Please refer to LinuxCNC on how to set up the hardware of your machine controller.
+For my personal purpose, the project will be used to create a remote jog control unit for my (LinuxCNC)[https://linuxcnc.org/] machine controller. In the `src/app` folder, you will find the LinuxCNC configuration files `jogudp.comp` as well as `hal_cmd`. Please refer to LinuxCNC on how to set up the hardware of your machine controller.
 
 Currently, a rotary encoder and some initial GUI screens have been implemented to test the setup. More description will follow. All communication is done over UDP - still work in progress...
 
@@ -39,7 +44,7 @@ Great logging and debugging functionality through serial terminal, interactive C
 
 ## Hardware setup
 
-On my STM32F407 core board, the ´TX´ jumpers to the ETH-PHY had to be corrected. [TODO: Insert image]
+On my STM32F407 core board, the `TX` jumpers to the ETH-PHY had to be corrected. [TODO: Insert image]
 
 ## Where The Custom Work Is
 
@@ -114,7 +119,7 @@ Artifacts are generated under:
 
 ## Flashing and debugging
 
-One great way to program and debug the STM32 MCU is [OpenOCD](https://openocd.org/). I've included the ´tools/vscode/launch.json´ into the git repo, copy that file to your local ´.vscode´ folder. This will enable the gdb debugging features of VS Code via OpenOCD.
+One great way to program and debug the STM32 MCU is [OpenOCD](https://openocd.org/). I've included the `tools/vscode/launch.json` into the git repo, copy that file to your local `.vscode` folder. This will enable the gdb debugging features of VS Code via OpenOCD.
 
 ## Networking Defaults
 
