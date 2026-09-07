@@ -36,6 +36,7 @@
 #include "usart.h"
 #include "gpio.h"
 #include "fsmc.h"
+#include "rt_clock.h"
 
 #include "encoder.h"
 
@@ -120,10 +121,13 @@ int main(void)
   /* USER CODE BEGIN SysInit */
   /* Initialize all configured peripherals */
   MX_GPIO_Init();
+  MX_DMA_Init();
   MX_USART3_Init();
+  MX_USART1_Init();
   //MX_TIM3_Init();
   MX_TIM11_Init();
   MX_FSMC_Init();
+  MX_RTC_Init();
 
   /* Start more hardware */
   Encoder_Init();
@@ -364,9 +368,10 @@ void SystemClock_Config(void)
   /** Initializes the RCC Oscillators according to the specified parameters
   * in the RCC_OscInitTypeDef structure.
   */
-  RCC_OscInitStruct.OscillatorType  = RCC_OSCILLATORTYPE_HSE;
+  RCC_OscInitStruct.OscillatorType  = RCC_OSCILLATORTYPE_HSE|RCC_OSCILLATORTYPE_LSE;
   RCC_OscInitStruct.HSEState        = RCC_HSE_ON;
   RCC_OscInitStruct.HSIState        = RCC_HSI_OFF;
+  RCC_OscInitStruct.LSEState        = RCC_LSE_ON;         /* for RTC */
   RCC_OscInitStruct.PLL.PLLState    = RCC_PLL_ON;
   RCC_OscInitStruct.PLL.PLLSource   = RCC_PLLSOURCE_HSE;
   RCC_OscInitStruct.PLL.PLLM        = 8;

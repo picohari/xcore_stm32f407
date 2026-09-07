@@ -26,5 +26,6 @@ CSRC += $(LWIP_SRC)/apps/http/fs_custom.c \
 
 INCDIR += $(LWIP_SRC)/apps/http \
 
+# Websocket support
 CSRC += $(LWIP_SRC)/apps/httpd/base64.c \
         $(LWIP_SRC)/apps/httpd/sha1_ws.c \

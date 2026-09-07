@@ -27,15 +27,17 @@ extern "C" {
 
 /* Includes ------------------------------------------------------------------*/
 #include "config.h"
-//#include "cmsis_os2.h"
-#include "FreeRTOS.h"
-#include "queue.h"
+#include "cmsis_os2.h"
+//#include "FreeRTOS.h"
+//#include "queue.h"
 
 /* USER CODE BEGIN Includes */
 
 /* USER CODE END Includes */
 
+extern UART_HandleTypeDef huart1;
 extern UART_HandleTypeDef huart3;
+extern DMA_HandleTypeDef hdma_usart1_rx;
 
 /* USER CODE BEGIN Private defines */
 #define QUEUE_LENGTH      16
@@ -43,13 +45,16 @@ extern UART_HandleTypeDef huart3;
 
 /* USER CODE END Private defines */
 
+void MX_DMA_Init(void);
+void MX_USART1_Init(void);
 void MX_USART3_Init(void);
 
 /* USER CODE BEGIN Prototypes */
-extern xQueueHandle xRxQueue;
-//extern osMessageQueueId_t xRxQueue;
+//extern xQueueHandle xRxQueue;
+extern osMessageQueueId_t xRxQueue;
 
 //void USARTx_IRQHandler(void);
+
 
 /* USER CODE END Prototypes */
 

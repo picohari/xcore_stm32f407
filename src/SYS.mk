@@ -19,6 +19,7 @@ CSRC += $(SRC_SYS)/hw/usart/usart.c \
 		$(SRC_SYS)/hw/timer/tim.c \
 		$(SRC_SYS)/hw/ethernet/ethernetif.c \
 		$(SRC_SYS)/hw/nand_flash/fsmc.c \
+		$(SRC_SYS)/hw/rtc/rt_clock.c \
 
 # Addons & Modules
 CSRC += $(SRC_SYS)/cli/cli_task.c \
@@ -33,6 +34,7 @@ INCDIR += $(SRC_SYS)/hw/usart \
 		  $(SRC_SYS)/hw/timer \
 		  $(SRC_SYS)/hw/ethernet \
 		  $(SRC_SYS)/hw/nand_flash \
+		  $(SRC_SYS)/hw/rtc \
 
 # Includes OS & Application
 INCDIR += ./config \

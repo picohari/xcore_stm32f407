@@ -4,6 +4,27 @@
     <p>Here are some commands needed to fully adapt the project:<br><br></p>
 
     <div>
+      <h3>Start OpenOCD (after compilation)</h3>
+      <pre>
+$ sudo src/./openocd -s tcl -f tcl/interface/stlink.cfg -f tcl/target/stm32f4x.cfg
+      </pre>
+    </div>
+
+    <div>
+      <h3>Connect with GDB and uplad firmware (minimal setup)</h3>
+      <pre>
+$ gdb-multiarch
+      </pre>
+<p>Then enter these commands:</p>
+      <pre>
+(gdb) target remote :3333
+(gdb) file build/stm32f4-firmware.elf
+(gdb) load
+(gdb) monitor reset
+      </pre>
+    </div>
+
+    <div>
       <h3>Create fonts for GUI</h3>
       <pre>
 $ ./mcufont import_bdf HaxorMedium-12.bdf 

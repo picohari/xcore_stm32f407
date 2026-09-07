@@ -1,7 +1,7 @@
 # FreeRTOS library path
 LIB_FREERTOS = ./lib/FreeRTOS-10.3.1/Source
 
-# FreeRTOS CMSIS
+# FreeRTOS CMSIS OS 2
 LIB_CMSIS_RTOS = $(LIB_FREERTOS)/CMSIS_RTOS_V2
 
 # Portable settings

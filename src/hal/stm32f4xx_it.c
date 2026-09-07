@@ -25,6 +25,8 @@
 #include "FreeRTOS.h"
 #include "task.h"
 
+#include "cmsis_os2.h"
+
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
 /* USER CODE END Includes */
@@ -283,9 +285,48 @@ void ETH_IRQHandler(void)
 
 #include "usart.h"
 
+#include "lwcell_ll_stm32_hal.h"
+#include "stm32f4xx_ll_dma.h"
+#include "stm32f4xx_ll_usart.h"
+
 void USART3_IRQHandler(void)
 {
   HAL_UART_IRQHandler(&huart3);
 }
+
+
+void DMA2_Stream2_IRQHandler(void)
+{
+
+  void* d = (void *)1;
+
+  /* Check half-transfer complete interrupt */
+  if (LL_DMA_IsEnabledIT_HT(DMA2, LL_DMA_STREAM_2) && LL_DMA_IsActiveFlag_HT1(DMA2)) {
+      LL_DMA_ClearFlag_HT1(DMA2);             /* Clear half-transfer complete flag */
+      osMessageQueuePut(usart_rx_dma_queue_id, &d, 0, 0); /* Write data to queue. Do not use wait function! */
+  }
+
+  /* Check transfer-complete interrupt */
+  if (LL_DMA_IsEnabledIT_TC(DMA2, LL_DMA_STREAM_2) && LL_DMA_IsActiveFlag_TC1(DMA2)) {
+      LL_DMA_ClearFlag_TC1(DMA2);             /* Clear transfer complete flag */
+      osMessageQueuePut(usart_rx_dma_queue_id, &d, 0, 0); /* Write data to queue. Do not use wait function! */
+  }
+
+  HAL_DMA_IRQHandler(&hdma_usart1_rx);
+}
+
+void USART1_IRQHandler(void)
+{
+  void* d = (void *)1;
+
+  /* Check for IDLE line interrupt */
+  if (LL_USART_IsEnabledIT_IDLE(USART1) && LL_USART_IsActiveFlag_IDLE(USART1)) {
+      LL_USART_ClearFlag_IDLE(USART1);        /* Clear IDLE line flag */
+      osMessageQueuePut(usart_rx_dma_queue_id, &d, 0, 0); /* Write data to queue. Do not use wait function! */
+  }
+
+  HAL_UART_IRQHandler(&huart1);
+}
+
 
 /* USER CODE END 1 */

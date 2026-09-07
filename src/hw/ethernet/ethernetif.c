@@ -810,10 +810,12 @@ void pbuf_free_custom(struct pbuf *p)
 * @param  None
 * @retval Current Time value
 */
+/*
 u32_t sys_now(void)
 {
   return HAL_GetTick();
 }
+*/
 
 /**
   * @brief  Initializes the ETH MSP.

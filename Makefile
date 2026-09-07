@@ -28,22 +28,23 @@ include ./drv/BSP.mk
 include ./lib/FreeRTOS.mk
 include ./lib/LwIP.mk
 include ./lib/UGFX.mk
+include ./lib/LwCell.mk
 # include ./lib/FatFS.mk
 
 # 3. OS kernel and HAL
 include ./src/SYS.mk
 
 # 4. Application / Program
-include ./src/PRG_SRC.mk
+include ./src/PRG_APP.mk
 include ./src/PRG_GUI.mk
-
+include ./src/cell/CELL.mk
 
 ##############################################################################
 # Compiler settings
 #
 
 # Compiler options
-USE_OPT = -Os -D$(MCU_MODEL_FAMILY) -DUSE_HAL_DRIVER -DUSE_USB_HS -DVERSION=\"$(GIT_VERSION)\"
+USE_OPT = -Os -D$(MCU_MODEL_FAMILY) -DUSE_HAL_DRIVER -DUSE_USB_HS -DUSE_FULL_LL_DRIVER -DVERSION=\"$(GIT_VERSION)\"
 
 # -ggdb -fomit-frame-pointer -falign-functions=16 
 

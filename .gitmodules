@@ -4,3 +4,6 @@
 [submodule "lib/ugfx"]
 	path = lib/ugfx-2.9
 	url = https://github.com/picohari/ugfx.git
+[submodule "lib/lwcell"]
+	path = lib/lwcell
+	url = https://github.com/picohari/lwcell.git

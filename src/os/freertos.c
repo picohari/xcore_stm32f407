@@ -31,6 +31,10 @@
 #include "gui.h"              /* Starts GUI   */
 #include "linuxcnc_ctrl.h"    /* Starts APP   */
 
+#include "rt_clock.h"             /* Starts RTC/GNSS timekeeping */
+
+#include "lwcell_ll_stm32_hal.h"  /* Starts Sim7000e IoT Modem */
+
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -99,12 +103,32 @@ const osThreadAttr_t cncTask_attr = {
   .priority = (osPriority_t) osPriorityNormal,
 };
 
+
+/* Definitions for cellTask */
+osThreadId_t cellTask_id;
+const osThreadAttr_t cellTask_attr = {
+  .name = "lwcell_init",
+  .stack_size = configMINIMAL_STACK_SIZE * 8,
+  .priority = (osPriority_t) osPriorityNormal,
+};
+
+/* Definitions for cellTask */
+osThreadId_t rtcTask_id;
+const osThreadAttr_t rtcTask_attr = {
+  .name = "rtc",
+  .stack_size = configMINIMAL_STACK_SIZE * 4,
+  .priority = (osPriority_t) osPriorityNormal,
+};
+
+
 /* USER CODE END Variables */
 
 /* Private function prototypes -----------------------------------------------*/
 /* USER CODE BEGIN FunctionPrototypes */
 void NETWORK_start(void *argument);
 void MONITOR_task(void *argument);
+
+void RTC_task(void *argument);  /* RTC task to update system time from RTC or GNSS hardware */
 
 /* USER CODE END FunctionPrototypes */
 
@@ -148,17 +172,21 @@ void Tasks_Setup(void) {
   /* USER CODE END RTOS_TIMERS */
 
   /* USER CODE BEGIN RTOS_QUEUES */
-  /* add queues, ... */
+  lwcell_ready_evt_id = osEventFlagsNew(NULL);
   /* USER CODE END RTOS_QUEUES */
 
   /* Create the thread(s) */
   /* Creation of StartupTask */
+  rtcTask_id      = osThreadNew(RTC_task,         NULL,   &rtcTask_attr);       /* has lwcell_ready_evt */
   netstartTask_id = osThreadNew(NETWORK_start,    NULL,   &netstartTask_attr);
   cliTask_id      = osThreadNew(CLI_thread,       NULL,   &cliTask_attr);
   //monitorTask_id  = osThreadNew(MONITOR_task,   NULL,   &monitorTask_attr);  
-
-  guiTask_id      = osThreadNew(GUI_thread,       NULL,   &guiTask_attr);
-  cncTask_id      = osThreadNew(LinuxCNC_thread,  NULL,   &cncTask_attr);
+  
+  
+  //guiTask_id      = osThreadNew(GUI_thread,       NULL,   &guiTask_attr);
+  //cncTask_id      = osThreadNew(LinuxCNC_thread,  NULL,   &cncTask_attr);
+  
+  cellTask_id     = osThreadNew(LWCELL_thread,    NULL,   &cellTask_attr);
 
   /* USER CODE BEGIN RTOS_THREADS */
   /* add threads, ... */
